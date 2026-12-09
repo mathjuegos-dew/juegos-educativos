@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ampliación, reducción y simetría</title>
+<meta name="claude:search" content="Lecciones interactivas de matemática para primaria sobre el plano cartesiano, ampliación, reducción, simetría y traslación de figuras. El alumno ubica puntos, arrastra los vértices de una figura y ve su ampliación al doble o triple, su reducción a la mitad o tercera parte, dibuja con un espejo de simetría, construye figuras tocando la cuadrícula y resuelve ejercicios con resultados para el profesor. Estilo de cuaderno cuadriculado con dos mariposas, una pequeña y otra el doble, y modo noche.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly digital workbook for 9–10 year olds: clear, playful, encouraging
+   IDEA: a squared-paper notebook where figures live on the cartesian plane and can be stretched, shrunk and mirrored
+   PICTURE: two butterflies — a small one and its double — and, in each lesson, a live grid the child drags and taps
+   COLOUR+TYPE: indigo header, X axis red and Y axis blue as in the textbook, Fig. 1 green, Fig. 2 orange, mirror violet; Fredoka + Nunito, Dancing Script signature
+   LAYOUT: sticky header with scrolling lesson nav, one centred column (max 900px), cards stack on phones */
+:root{--bg:#f3f6fb;--grid:rgba(79,70,229,.07);--card:#fff;--ink:#1b2240;--mute:#5b6585;--line:#dfe5f1;--pri:#4f46e5;--head:#1e2a78;--ok:#16a34a;--bad:#e11d48;--gold:#f59e0b;--field:#f7f9fd;--gl:#c9d3e6;--ax:#e11d48;--ay:#2563eb;--f1:#16a34a;--f1f:rgba(34,197,94,.3);--f2:#ea580c;--f2f:rgba(251,146,60,.32);--mir:#7c3aed;--mirf:rgba(139,92,246,.25);color-scheme:light}
+body.night{--bg:#0b1020;--grid:rgba(148,163,255,.06);--card:#141b33;--ink:#e8edff;--mute:#9aa6c8;--line:#27304f;--pri:#8b93ff;--head:#0f1740;--ok:#22c55e;--bad:#fb7185;--gold:#fbbf24;--field:#0f1630;--gl:#2d3a5e;--ax:#fb7185;--ay:#60a5fa;--f1:#22c55e;--f1f:rgba(34,197,94,.25);--f2:#fb923c;--f2f:rgba(251,146,60,.28);--mir:#a78bfa;--mirf:rgba(167,139,250,.25);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:130px}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background-color .3s,color .3s}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.15;margin:0;text-wrap:balance;font-weight:600}
+button{font-family:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.97)}.btn:hover{border-color:var(--pri)}
+.btn-primary{background:var(--pri);border-color:var(--pri);color:#fff}.btn-sec{background:var(--field)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.opt:focus-visible,svg:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(14px,3.4vw,24px);box-shadow:0 6px 24px rgba(30,42,120,.07);margin-bottom:14px}
+input,select{font:700 18px Nunito,sans-serif;min-height:46px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chip{min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink);font:800 14px Nunito,sans-serif;cursor:pointer;padding:6px 12px}
+.chip[aria-pressed=true]{border-color:var(--pri);background:rgba(79,70,229,.13)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* plano cartesiano (svg) */
+.gsvg{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
+.gsvg.tap{cursor:crosshair}
+.gl{stroke:var(--gl);stroke-width:1;stroke-dasharray:3 3}
+.gn{font:700 11px Nunito,sans-serif;fill:var(--mute);text-anchor:middle}
+.ax{stroke-width:2.5}.axx{stroke:var(--ax);fill:var(--ax)}.axy{stroke:var(--ay);fill:var(--ay)}.axl{font:800 13px Nunito,sans-serif;stroke:none}
+.f1{fill:var(--f1f);stroke:var(--f1);stroke-width:2.5;stroke-linejoin:round}.f2{fill:var(--f2f);stroke:var(--f2);stroke-width:2.5;stroke-linejoin:round}.fm{fill:var(--mirf);stroke:var(--mir);stroke-width:2.5;stroke-linejoin:round}
+.open{fill:none!important}
+.vl{font:800 13px Fredoka,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}.vl.c1{fill:var(--f1)}.vl.c2{fill:var(--f2)}.vl.cm{fill:var(--mir)}.vl.ci{fill:var(--ink)}
+.hd{fill:var(--card);stroke:var(--f1);stroke-width:3;cursor:grab;touch-action:none}.hd:hover{fill:var(--f1)}
+.ray{stroke:var(--mute);stroke-width:1.3;stroke-dasharray:5 4;opacity:.7}
+.axis{stroke:var(--mir);stroke-width:3;stroke-dasharray:9 6}
+.dot{stroke:var(--card);stroke-width:2}
+.walk{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:walk .9s ease-out forwards}
+.walk.y{animation-delay:.6s}@keyframes walk{to{stroke-dashoffset:0}}
+.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(0)}}
+.pop{transform-box:fill-box;transform-origin:center}
+/* mariposas */
+.pet .ex{display:none}
+.pet[data-s=idle] .x-idle,.pet[data-s=happy] .x-happy,.pet[data-s=sad] .x-sad{display:inline}
+.wl,.wr{transform-box:fill-box;animation:flap 1.1s ease-in-out infinite}
+.wl{transform-origin:100% 55%}.wr{transform-origin:0% 55%}
+@keyframes flap{50%{transform:scaleX(.35)}}
+.pet[data-s=happy] .wl,.pet[data-s=happy] .wr{animation-duration:.24s}
+.pet[data-s=happy]{animation:hop .5s ease-out 2;transform-box:fill-box;transform-origin:center}
+@keyframes hop{40%{transform:translateY(-8px)}}
+.pet[data-s=sad] .wl{animation:none;transform:rotate(-24deg) scaleX(.85)}.pet[data-s=sad] .wr{animation:none;transform:rotate(24deg) scaleX(.85)}
+.pet .tear{animation:tear 1s ease-in infinite}@keyframes tear{to{transform:translateY(6px);opacity:0}}
+div.pet svg{width:100%;height:100%;display:block;overflow:visible}
+
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:30;background:var(--head);color:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.hbar{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:9px 14px}
+.logo{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.logo svg{width:40px;height:40px;flex:none}
+.logo b{font:600 18px Fredoka,sans-serif;display:block;line-height:1.1}.logo small{color:#c7cdf5;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.rb{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.rb svg{width:20px;height:20px}.rb:hover{border-color:#fff}
+nav{max-width:900px;margin:0 auto;display:flex;gap:5px;padding:0 8px 10px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;background:rgba(255,255,255,.09);color:#dfe3ff;font:800 13.5px Nunito,sans-serif;padding:8px 12px;border-radius:999px;min-height:40px;cursor:pointer;white-space:nowrap}
+nav button[aria-current=page]{background:#fff;color:#1e2a78}
+main{max-width:900px;margin:0 auto;padding:16px 12px 6px}
+.sig{text-align:center;color:var(--mute);font-size:13px;padding:20px 10px 30px}
+.sig span{font:700 22px 'Dancing Script',cursive;background:linear-gradient(90deg,var(--pri),#ec4899,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:4px;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:14px;font-weight:800;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}.toast.on{opacity:1}
+.ltitle{display:flex;align-items:center;gap:12px;margin:2px 0 12px}.ltitle .n{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font:700 20px Fredoka,sans-serif;flex:none}
+.ltitle h2{font-size:clamp(24px,5vw,32px)}
+.theory{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:680px){.theory{grid-template-columns:minmax(0,1fr)}}
+.theory p{margin:0 0 8px;font-size:17px}
+.def{border-left:5px solid var(--pri);background:var(--field);border-radius:12px;padding:10px 14px;font-size:16.5px}
+.rule{font:700 clamp(20px,4.6vw,26px) Fredoka,sans-serif;text-align:center;background:var(--field);border:2px dashed var(--line);border-radius:14px;padding:10px;margin:8px 0}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:10px}
+.key{border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--field)}.key>b:first-child{font:600 17px Fredoka,sans-serif;display:block;color:var(--pri)}
+.tip{display:flex;align-items:center;gap:10px;margin:8px 0 2px}.tip .pet{width:70px;height:60px;flex:none}
+.say{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;font-weight:700;font-size:15px}
+.say::before{content:"";position:absolute;left:-10px;top:16px;border:8px solid transparent;border-left:0;border-right-color:var(--line)}
+.labg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:720px){.labg{grid-template-columns:minmax(0,1fr)}}
+.ctab{width:100%;border-collapse:separate;border-spacing:0;border:2px solid #1d4ed8;border-radius:14px;overflow:hidden;font:600 16px Fredoka,sans-serif}
+.ctab th{background:#1d4ed8;color:#fff;padding:8px;font-weight:600}.ctab td{padding:7px 10px;border-top:1px solid var(--line);white-space:nowrap}.ctab td:first-child{border-right:1px solid var(--line);color:var(--f1)}.ctab td:last-child{color:var(--f2)}
+.ctab .hrule td{background:var(--field);color:var(--ink)!important;text-align:center;white-space:normal}
+.meas{margin-top:10px;display:grid;gap:6px}.meas div{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:700}
+.stat{font-weight:800;min-height:1.6em;margin:8px 0}
+.stat.ok{color:var(--ok)}.stat.no{color:var(--bad)}
+h3.sub{font-size:21px;margin-bottom:6px;color:var(--pri)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-weight:800;font-size:14px;margin-top:6px}.leg i{display:inline-block;width:16px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+<header>
+  <div class="hbar">
+    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42 H44 M6 42 V4" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="10" y="30" width="8" height="8" fill="#22c55e"/><rect x="22" y="14" width="16" height="16" fill="#fb923c"/><path d="M30 6 V44" stroke="#a78bfa" stroke-width="2" stroke-dasharray="3 3"/></svg><div><b>Ampliación, reducción y simetría</b><small id="hdrName">En el plano cartesiano</small></div></div>
+    <button class="rb" id="sndBtn" aria-label="Sonido"></button><button class="rb" id="modeBtn" aria-label="Modo noche"></button>
+  </div>
+  <nav aria-label="Lecciones"><button data-nav="sInicio" aria-current="page">🏠 Inicio</button><button data-nav="sPlano">📍 Plano</button><button data-nav="sAmp">🔍 Ampliación</button><button data-nav="sRed">🔎 Reducción</button><button data-nav="sSim">🦋 Simetría</button><button data-nav="sTras">➡️ Traslación</button><button data-nav="sEj">📝 Ejercicios</button><button data-nav="sRes">📊 Resultados</button></nav>
+</header>
+<main>
+<!-- ===== INICIO ===== -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:center;background:linear-gradient(135deg,var(--card),var(--field))}
+@media(max-width:680px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(28px,6vw,40px);font-weight:700}
+.hero p{margin:8px 0 0;font-size:17px;color:var(--mute)}
+.bfly{width:100%;height:auto;display:block}
+.bfly text{font:700 13px Fredoka,sans-serif;fill:var(--mute)}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}.who input{flex:1 1 220px}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.les{display:flex;flex-direction:column;gap:6px;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:15px;cursor:pointer;transition:transform .15s,border-color .15s}
+.les:hover{transform:translateY(-3px);border-color:var(--pri)}
+.les .n{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:700 18px Fredoka,sans-serif;color:#fff}
+.les b{font:600 18px Fredoka,sans-serif}.les span{color:var(--mute);font-size:14px}
+.les .st{margin-top:auto;padding-top:4px;font-weight:800;font-size:13px;color:var(--ok)}
+</style>
+<section id="sInicio">
+  <div class="card hero">
+    <div>
+      <h1>Transformaciones en el plano</h1>
+      <p>Aprende a ubicar puntos y a <b style="color:var(--f2)">ampliar</b>, <b style="color:var(--f1)">reducir</b> y <b style="color:var(--mir)">reflejar</b> figuras moviendo tú mismo los gráficos.</p>
+      <div class="who" id="whoAsk"><input id="pName" maxlength="40" autocomplete="off" placeholder="Nombre y apellido" aria-label="Nombre y apellido del alumno"><button class="btn btn-primary" id="saveName">Guardar</button></div>
+      <div id="nameErr" style="color:var(--bad);font-weight:700;min-height:1.2em;margin-top:4px"></div>
+      <div id="whoHi" hidden><b style="font:600 20px Fredoka,sans-serif">¡Hola, <span id="hiName"></span>! 👋</b> <button class="chip" id="chgName" style="margin-left:6px">Cambiar alumno</button></div>
+    </div>
+    <svg class="bfly" id="heroBf" viewBox="0 0 400 250" role="img" aria-label="Dos mariposas simétricas: una pequeña a la izquierda y otra del doble de tamaño a la derecha"></svg>
+  </div>
+  <h2 style="font-size:26px;margin:8px 0 10px">Lecciones</h2>
+  <div class="lessons" id="lessons"></div>
+</section>
+
+<!-- ===== PLANO ===== -->
+<section id="sPlano" hidden>
+  <div class="ltitle"><span class="n" style="background:#2563eb">1</span><h2>El plano cartesiano</h2></div>
+  <div class="card theory">
+    <div>
+      <p>El <b>plano cartesiano</b> está formado por dos rectas numéricas que se cortan formando un ángulo recto:</p>
+      <div class="keys">
+        <div class="key"><b style="color:var(--ax)">Eje X (horizontal)</b>Se llama eje de las <b>abscisas</b>. Avanzas hacia la derecha.</div>
+        <div class="key"><b style="color:var(--ay)">Eje Y (vertical)</b>Se llama eje de las <b>ordenadas</b>. Subes hacia arriba.</div>
+        <div class="key"><b>Origen O(0; 0)</b>Es el punto donde se cortan los dos ejes.</div>
+      </div>
+    </div>
+    <div>
+      <div class="rule">P(<span style="color:var(--ax)">a</span>; <span style="color:var(--ay)">b</span>)</div>
+      <p style="font-size:16px">Cada punto se ubica con un <b>par ordenado</b>: primero <b style="color:var(--ax)">a</b> (cuánto avanzas a la derecha) y luego <b style="color:var(--ay)">b</b> (cuánto subes).</p>
+      <div class="def"><b>¡Cuidado!</b> El orden importa: (2; 5) y (5; 2) son puntos distintos. Primero caminas, luego subes.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="chips" id="plMode"><button class="chip" aria-pressed="true" data-m="exp">✋ Explora</button><button class="chip" aria-pressed="false" data-m="put">🎯 Reto: ubica el punto</button><button class="chip" aria-pressed="false" data-m="read">👀 Reto: lee el punto</button></div>
+    <div class="labg">
+      <svg class="gsvg tap" id="plG" role="img" aria-label="Plano cartesiano: toca para ubicar un punto"></svg>
+      <div>
+        <div class="tip"><div class="pet" data-s="idle"></div><div class="say" id="plSay">Toca cualquier cruce de la cuadrícula para ubicar un punto.</div></div>
+        <div id="plPanel"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== AMPLIACIÓN ===== -->
+<section id="sAmp" hidden>
+  <div class="ltitle"><span class="n" style="background:#ea580c">2</span><h2>Ampliación</h2></div>
+  <div class="card theory">
+    <div>
+      <div class="def">Es una proyección geométrica que produce una imagen de <b>mayor tamaño</b>. Varía las dimensiones de la figura <b>sin alterar su forma</b>. El nivel de ampliación depende de un <b>factor de multiplicación</b>.</div>
+      <div class="keys"><div class="key"><b>Al doble (×2)</b>(a; b) → (2a; 2b)</div><div class="key"><b>Al triple (×3)</b>(a; b) → (3a; 3b)</div></div>
+    </div>
+    <div><div class="rule">(a; b) → (<span style="color:var(--f2)">k</span>·a; <span style="color:var(--f2)">k</span>·b)</div><p style="font-size:16px">Multiplicamos <b>las dos coordenadas</b> de cada vértice por el <b>mismo número</b>. Los lados quedan el doble o el triple de largos, pero la figura tiene la misma forma.</p></div>
+  </div>
+  <div class="card"><h3 class="sub">Laboratorio: mueve la figura</h3><div id="ampLab"></div></div>
+  <div class="card"><h3 class="sub">Reto: construye la figura ampliada</h3><div id="ampBuild"></div></div>
+</section>
+
+<!-- ===== REDUCCIÓN ===== -->
+<section id="sRed" hidden>
+  <div class="ltitle"><span class="n" style="background:#16a34a">3</span><h2>Reducción</h2></div>
+  <div class="card theory">
+    <div>
+      <div class="def">Consiste en afectar una figura por un <b>factor de reducción</b> para <b>disminuir</b> sus dimensiones proporcionalmente, manteniendo su forma. Para calcularla se <b>divide</b> cada medida de la figura entre el factor.</div>
+      <div class="keys"><div class="key"><b>A la mitad (÷2)</b>(a; b) → (a ÷ 2; b ÷ 2)</div><div class="key"><b>A la tercera parte (÷3)</b>(a; b) → (a ÷ 3; b ÷ 3)</div></div>
+    </div>
+    <div><div class="rule">(a; b) → (a ÷ <span style="color:var(--f1)">k</span>; b ÷ <span style="color:var(--f1)">k</span>)</div><p style="font-size:16px">Dividimos <b>las dos coordenadas</b> entre el mismo número. Si reduces a la cuarta parte, divides entre 4.</p></div>
+  </div>
+  <div class="card"><h3 class="sub">Laboratorio: mueve la figura</h3><div id="redLab"></div></div>
+  <div class="card"><h3 class="sub">Reto: construye la figura reducida</h3><div id="redBuild"></div></div>
+</section>
+
+<!-- ===== SIMETRÍA ===== -->
+<style>
+.ex3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:520px){.ex3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.exs{border:2px solid var(--line);border-radius:16px;background:var(--field);padding:6px;cursor:pointer;text-align:center;font-weight:800;color:var(--ink)}
+.exs svg{width:100%;height:auto;display:block}.exs:hover{border-color:var(--mir)}
+.half2{transition:transform 1s ease-in-out;transform-box:view-box;transform-origin:60px 60px}
+.exs.fold .half2{transform:scaleX(-1)}
+</style>
+<section id="sSim" hidden>
+  <div class="ltitle"><span class="n" style="background:#7c3aed">4</span><h2>Simetría</h2></div>
+  <div class="card theory">
+    <div>
+      <div class="def">El <b>eje de simetría</b> es una línea de referencia imaginaria que divide una figura en <b>dos partes exactamente iguales</b>. El concepto de <b>reflejo</b> (como en un espejo) se asocia con la simetría.</div>
+      <p style="margin-top:10px">Cada punto y su reflejo están a la <b>misma distancia del eje</b>, pero en lados opuestos. ¡Cuenta los cuadraditos!</p>
+    </div>
+    <div><p style="font-size:15px;margin:0" class="muted">Toca cada dibujo para <b>doblarlo por su eje</b>: si es simétrico, las dos mitades coinciden.</p>
+      <div class="ex3" id="symEx"></div></div>
+  </div>
+  <div class="card"><h3 class="sub">Espejo mágico: dibuja y mira el reflejo</h3>
+    <div class="labg">
+      <svg class="gsvg tap" id="mirG" role="img" aria-label="Cuadrícula con eje de simetría: toca para dibujar"></svg>
+      <div>
+        <div class="chips" id="mirAx"><button class="chip" aria-pressed="true" data-a="v">Eje vertical</button><button class="chip" aria-pressed="false" data-a="h">Eje horizontal</button></div>
+        <div class="row" style="margin-bottom:8px"><button class="btn btn-sec" id="mirM">◀ Mover eje</button><button class="btn btn-sec" id="mirP">Mover eje ▶</button></div>
+        <div class="row" style="margin-bottom:8px"><button class="btn btn-sec" id="mirClose">🔗 Cerrar figura</button><button class="btn btn-sec" id="mirUndo">↩ Deshacer</button><button class="btn btn-sec" id="mirClr">🗑 Borrar</button></div>
+        <p style="font-weight:800;margin:6px 0 4px">Plantillas (media figura):</p>
+        <div class="chips" id="mirTpl"><button class="chip" data-t="mariposa">🦋 Mariposa</button><button class="chip" data-t="casa">🏠 Casa</button><button class="chip" data-t="arbol">🌲 Árbol</button><button class="chip" data-t="corazon">💜 Corazón</button></div>
+        <div class="def" id="mirInfo">Toca la cuadrícula a un lado del eje. ¡El reflejo aparece solo!</div>
+      </div>
+    </div>
+  </div>
+  <div class="card"><h3 class="sub">Reto: completa la figura simétrica</h3><p class="muted" style="margin:0 0 8px">Como en tu ficha: toca, en orden, dónde va el reflejo de cada vértice.</p><div class="chips" id="symPick"></div><div id="symBuild"></div></div>
+</section>
+
+<!-- ===== TRASLACIÓN ===== -->
+<section id="sTras" hidden>
+  <div class="ltitle"><span class="n" style="background:#0891b2">5</span><h2>Traslación <small class="muted" style="font-size:15px">(bonus)</small></h2></div>
+  <div class="card theory">
+    <div><div class="def"><b>Trasladar</b> es mover una figura en línea recta <b>sin girarla y sin cambiar su tamaño</b>. Todos sus puntos se mueven lo mismo.</div>
+      <p style="margin-top:10px">“<b>6 →; 4 ↑</b>” significa: 6 cuadraditos a la derecha y 4 hacia arriba.</p></div>
+    <div><div class="rule">(a; b) → (a + 6; b + 4)</div></div>
+  </div>
+  <div class="card"><h3 class="sub">Laboratorio: mueve la figura con las flechas</h3>
+    <div class="labg">
+      <svg class="gsvg" id="trG" role="img" aria-label="Plano con una figura y su traslación"></svg>
+      <div>
+        <div class="row" style="justify-content:center;margin-bottom:8px"><button class="btn btn-sec" data-mv="-1,0" aria-label="Izquierda">←</button><button class="btn btn-sec" data-mv="0,1" aria-label="Arriba">↑</button><button class="btn btn-sec" data-mv="0,-1" aria-label="Abajo">↓</button><button class="btn btn-sec" data-mv="1,0" aria-label="Derecha">→</button></div>
+        <div class="rule" id="trVec">0 →; 0 ↑</div>
+        <table class="ctab" id="trTab"></table>
+      </div>
+    </div>
+  </div>
+  <div class="card"><h3 class="sub">Reto: traslada la figura</h3><div id="trBuild"></div></div>
+</section>
+
+<!-- ===== EJERCICIOS ===== -->
+<style>
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.pts{font:700 20px Fredoka,sans-serif;color:var(--gold);white-space:nowrap}
+.bar{height:10px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--pri);border-radius:8px;transition:width .4s}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tag{display:inline-block;background:var(--pri);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px}
+.minibf{width:70px;height:58px;flex:none}
+.qtext{font:600 clamp(19px,4.4vw,24px)/1.35 Fredoka,sans-serif;margin:8px 0 12px}
+.qfig{max-width:520px;margin:0 auto 12px}.qfig svg{width:100%;height:auto;display:block}
+.qshape{max-width:220px;margin:0 auto 12px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--field);color:var(--ink);font:600 18px Fredoka,sans-serif;cursor:pointer;padding:6px 10px}
+.opt:hover{border-color:var(--pri)}.opt.good{border-color:var(--ok);color:var(--ok);background:rgba(22,163,74,.1)}.opt.bad{border-color:var(--bad);color:var(--bad);background:rgba(225,29,72,.08)}
+.tin{width:3.2em;text-align:center;font:700 19px Fredoka,sans-serif;padding:4px;min-height:42px;border-color:var(--pri)}
+.tin.ok{border-color:var(--ok);background:rgba(22,163,74,.1);color:var(--ok)}.tin.no{border-color:var(--bad);background:rgba(225,29,72,.08);color:var(--bad)}
+.wsent{font-size:18px;font-weight:700;line-height:2.4}.wsent select{min-height:40px;font-size:16px;margin:0 4px}
+.hint{margin-top:12px;border-left:4px solid var(--gold);background:rgba(245,158,11,.1);border-radius:10px;padding:8px 12px;font-weight:700}
+.fb{margin-top:12px;border-radius:14px;padding:12px 14px;font-weight:800;border:2px solid}
+.fb.ok{border-color:var(--ok);color:var(--ok);background:rgba(22,163,74,.08)}.fb.no{border-color:var(--bad);color:var(--bad);background:rgba(225,29,72,.06)}.fb.try{border-color:var(--gold);color:var(--gold);background:rgba(245,158,11,.08)}
+.fb .exp{color:var(--ink);font-weight:600;margin-top:6px;line-height:1.7}
+.qact{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.qact .btn{flex:1 1 150px}
+.fin{text-align:center}.fin .score{font:700 52px Fredoka,sans-serif;color:var(--pri)}
+.stars{color:var(--gold);letter-spacing:2px;font-size:20px}.stars .off{color:var(--line)}
+.rev{text-align:left;display:grid;gap:6px;margin:14px 0}.rev div{display:flex;gap:10px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
+</style>
+<section id="sEj" hidden>
+  <div class="ltitle"><span class="n" style="background:#db2777">6</span><h2>Ejercicios</h2></div>
+  <div class="card" id="ejPick">
+    <p style="margin:0 0 10px;font-weight:700">Elige un tema. Cada ronda tiene 10 preguntas (la ficha tiene 7). Tienes pistas y, si fallas, un segundo intento.</p>
+    <div class="lessons" id="ejCats"></div>
+  </div>
+  <div id="ejRun" hidden>
+    <div class="qtop"><button class="btn btn-sec" id="qExit">← Temas</button><div style="flex:1"><b id="qCat" style="font:600 18px Fredoka,sans-serif"></b><div class="muted" style="font-weight:700;font-size:14px" id="qCount"></div></div><div class="pts">⭐ <span id="qPts">0</span></div></div>
+    <div class="bar"><i id="qBar" style="width:0"></i></div>
+    <div class="card" id="qCard" aria-live="polite"></div>
+  </div>
+  <div class="card fin" id="ejFin" hidden></div>
+</section>
+
+<!-- ===== RESULTADOS ===== -->
+<style>
+.rtab{width:100%;border-collapse:collapse;font-size:16px}.rtab th{text-align:left;color:var(--mute);font-size:14px;padding:8px;border-bottom:2px solid var(--line)}.rtab td{padding:10px 8px;border-bottom:1px solid var(--line)}.rtab td.r{text-align:right;font-weight:800;white-space:nowrap}
+.copybox{width:100%;min-height:180px;font:600 14px ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink);padding:10px;margin-top:10px}
+</style>
+<section id="sRes" hidden>
+  <div class="ltitle"><span class="n" style="background:#475569">📊</span><h2>Mis resultados</h2></div>
+  <div class="card"><p class="muted" style="margin:0 0 10px;font-weight:700" id="resWho"></p>
+    <div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Actividad</th><th>Estrellas</th><th style="text-align:right">Mejor</th></tr></thead><tbody id="resBody"></tbody></table></div>
+    <div class="row" style="margin-top:14px"><button class="btn btn-primary" id="copyRes">📋 Copiar resultados para el profesor</button><button class="btn btn-sec" id="resetRes">Borrar mi progreso</button></div>
+    <div id="copyWrap" hidden><p class="muted" style="margin:10px 0 0">Selecciona el texto y cópialo:</p><textarea class="copybox" id="copyTxt" readonly></textarea></div>
+  </div>
+</section>
+
+</main>
+<div class="sig">✨ Diseñado por: <span>Prof. Jhon Dewis</span></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=h=>String(h).replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const nf=v=>Number.isInteger(v)?String(v):String(Math.round(v*100)/100).replace('.',',');
+const cs=p=>`(${nf(p[0])}; ${nf(p[1])})`;
+const NM='ABCDEFGHIJ';
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)}
+
+/* ---------- sonido y tema ---------- */
+let muted=store.get('ars-mute')==='1',AC=null;
+function tone(type,f1,f2,dur,g,delay=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+delay,o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2!==f1)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+const SFX={click(){tone('sine',600,820,.06,.07)},pop(){tone('triangle',520,780,.09,.08)},ok(){tone('triangle',660,660,.1,.12);tone('triangle',880,990,.16,.12,.09)},bad(){tone('sawtooth',260,150,.22,.07)},win(){[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,.18,.12,i*.1))},hint(){tone('sine',880,660,.15,.06)}};
+function paintSnd(){$('#sndBtn').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'}</svg>`;$('#sndBtn').setAttribute('aria-pressed',String(!muted))}
+$('#sndBtn').addEventListener('click',()=>{muted=!muted;store.set('ars-mute',muted?'1':'0');paintSnd();SFX.click()});paintSnd();
+function paintMode(){const n=document.body.classList.contains('night');$('#modeBtn').innerHTML=n?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';$('#modeBtn').setAttribute('aria-label',n?'Modo día':'Modo noche')}
+if(store.get('ars-night')==='1')document.body.classList.add('night');
+$('#modeBtn').addEventListener('click',()=>{const n=document.body.classList.toggle('night');store.set('ars-night',n?'1':'0');paintMode();SFX.click()});paintMode();
+
+/* ---------- mariposa ---------- */
+const WING=`<path d="M-3 -6 C-20 -50 -64 -52 -57 -17 C-52 3 -24 5 -3 0 Z" fill="url(#bfA)" stroke="#4c1d95" stroke-width="2"/><path d="M-3 3 C-30 4 -52 22 -39 41 C-28 53 -8 37 -3 11 Z" fill="url(#bfB)" stroke="#4c1d95" stroke-width="2"/><circle cx="-37" cy="-23" r="8" fill="#fff" opacity=".75"/><circle cx="-37" cy="-23" r="3.5" fill="#4c1d95" opacity=".6"/><circle cx="-26" cy="26" r="5.5" fill="#fff" opacity=".7"/><path d="M-10 -8 L-44 -30 M-8 6 L-30 30" stroke="#4c1d95" stroke-width="1" opacity=".35"/>`;
+const BODY=`<path d="M-2 -28 Q-9 -44 -15 -46 M2 -28 Q9 -44 15 -46" stroke="#3b0764" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-15" cy="-46" r="2.8" fill="#f472b6"/><circle cx="15" cy="-46" r="2.8" fill="#f472b6"/><ellipse cx="0" cy="8" rx="4.8" ry="24" fill="#3b0764"/><circle cx="0" cy="-21" r="8.5" fill="#5b21b6"/>
+<g class="ex x-idle"><circle cx="-3.2" cy="-22.5" r="2.3" fill="#fff"/><circle cx="3.2" cy="-22.5" r="2.3" fill="#fff"/><circle cx="-3" cy="-22" r="1.1" fill="#1e1b4b"/><circle cx="3.4" cy="-22" r="1.1" fill="#1e1b4b"/><path d="M-3 -17.5 Q0 -15 3 -17.5" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>
+<g class="ex x-happy"><path d="M-5.5 -22 Q-3.2 -25.5 -1 -22 M1 -22 Q3.2 -25.5 5.5 -22" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M-3.5 -18.5 Q0 -13 3.5 -18.5 Z" fill="#fff"/><path d="M-48 -52 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2z" fill="#fbbf24"/><path d="M44 -56 l1.5 -4 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5z" fill="#fbbf24"/></g>
+<g class="ex x-sad"><circle cx="-3.2" cy="-21.5" r="2.2" fill="#fff"/><circle cx="3.2" cy="-21.5" r="2.2" fill="#fff"/><circle cx="-3.2" cy="-20.6" r="1.1" fill="#1e1b4b"/><circle cx="3.2" cy="-20.6" r="1.1" fill="#1e1b4b"/><path d="M-3 -15.5 Q0 -18 3 -15.5" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/><path class="tear" d="M-6 -19 q-2 3.5 0 4.5 q2 -1 0 -4.5z" fill="#7dd3fc"/></g>`;
+const bfG=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="wl">${WING}</g><g class="wr"><g transform="scale(-1 1)">${WING}</g></g>${BODY}</g>`;
+const BFDEFS=`<defs><linearGradient id="bfA" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#c084fc"/><stop offset="1" stop-color="#f472b6"/></linearGradient><linearGradient id="bfB" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>`;
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${BFDEFS}</svg>`);
+const PETSVG=`<svg viewBox="-62 -62 124 110">${bfG(0,0,1)}</svg>`;
+function mountPets(){$$('.pet').forEach(p=>{if(!p.firstChild)p.innerHTML=PETSVG})}
+let petT;function pet(s,ms=1900){$$('.pet').forEach(p=>p.dataset.s=s);clearTimeout(petT);petT=setTimeout(()=>$$('.pet').forEach(p=>p.dataset.s='idle'),ms)}
+/* héroe: mariposa pequeña (izquierda) y su ampliación al doble (derecha) */
+(function(){let g='';for(let x=0;x<=400;x+=25)g+=`<line x1="${x}" y1="0" x2="${x}" y2="250" stroke="var(--gl)" stroke-width="1" opacity=".55"/>`;for(let y=0;y<=250;y+=25)g+=`<line x1="0" y1="${y}" x2="400" y2="${y}" stroke="var(--gl)" stroke-width="1" opacity=".55"/>`;
+  $('#heroBf').innerHTML=`${g}<line x1="88" y1="76" x2="88" y2="200" class="axis" style="stroke-width:2"/><line x1="282" y1="10" x2="282" y2="238" class="axis" style="stroke-width:2"/>
+  <g class="pet" data-s="idle">${bfG(88,138,.68)}</g><g class="pet" data-s="idle">${bfG(282,124,1.36)}</g>
+  <text x="88" y="222" text-anchor="middle">Fig. 1</text><text x="282" y="246" text-anchor="middle" style="fill:var(--f2)">Fig. 2: ¡el doble! (×2)</text>
+  <text x="96" y="70" style="fill:var(--mir);font-size:11px">eje de simetría</text>`})();
+mountPets();
+
+/* ================= PLANO CARTESIANO (componente) ================= */
+document.querySelector('svg defs').insertAdjacentHTML('beforeend',`<clipPath id="cpL"><rect x="-20" y="-20" width="80" height="160"/></clipPath><clipPath id="cpR"><rect x="60" y="-20" width="80" height="160"/></clipPath><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#0891b2"/></marker>`);
+function Grid(svg,W,H,u=30){const pad=30,top=22,vw=pad+W*u+30,vh=top+H*u+pad;svg.setAttribute('viewBox',`0 0 ${vw} ${vh}`);
+  const X=a=>pad+a*u,Y=b=>top+(H-b)*u;let s='';
+  for(let i=0;i<=W;i++)s+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(H)}" class="gl"/>`+(i?`<text x="${X(i)}" y="${Y(0)+17}" class="gn">${i}</text>`:'');
+  for(let j=0;j<=H;j++)s+=`<line x1="${X(0)}" y1="${Y(j)}" x2="${X(W)}" y2="${Y(j)}" class="gl"/>`+(j?`<text x="${X(0)-8}" y="${Y(j)+4}" class="gn" style="text-anchor:end">${j}</text>`:'');
+  s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(W)+16}" y2="${Y(0)}" class="ax axx"/><path d="M${X(W)+22} ${Y(0)} l-9 -5 v10z" class="axx"/><text x="${X(W)+20}" y="${Y(0)+18}" class="axl axx" text-anchor="middle">X</text>`;
+  s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(H)-14}" class="ax axy"/><path d="M${X(0)} ${Y(H)-20} l-5 9 h10z" class="axy"/><text x="${X(0)+10}" y="${Y(H)-8}" class="axl axy">Y</text><text x="${X(0)-8}" y="${Y(0)+17}" class="gn" style="text-anchor:end">0</text>`;
+  svg.innerHTML=`<g>${s}</g><g class="L0"></g><g class="L1"></g><g class="L2"></g><g class="L3"></g>`;
+  const P=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[(q.x-pad)/u,(H*u+top-q.y)/u]};
+  return{svg,W,H,u,X,Y,P,L:i=>svg.querySelector('.L'+i),snap(e,st=1,mx=W,my=H){const[a,b]=P(e);return[cl(Math.round(a/st)*st,0,mx),cl(Math.round(b/st)*st,0,my)]}}}
+const pAttr=(G,P)=>P.map(p=>`${G.X(p[0]).toFixed(1)},${G.Y(p[1]).toFixed(1)}`).join(' ');
+const shape=(G,P,cls,closed=true)=>P.length<2?'':closed?`<polygon points="${pAttr(G,P)}" class="${cls}"/>`:`<polyline points="${pAttr(G,P)}" class="${cls} open"/>`;
+function labels(G,P,names,cls,count=P.length,ref=P){const cx=ref.reduce((s,p)=>s+p[0],0)/ref.length,cy=ref.reduce((s,p)=>s+p[1],0)/ref.length;
+  return P.slice(0,count).map((p,i)=>{let dx=p[0]-cx,dy=p[1]-cy;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;return`<text x="${(G.X(p[0])+dx*15).toFixed(1)}" y="${(G.Y(p[1])-dy*15+5).toFixed(1)}" text-anchor="middle" class="vl ${cls}">${names[i]}</text>`}).join('')}
+const dots=(G,P,col,r=5)=>P.map(p=>`<circle cx="${G.X(p[0])}" cy="${G.Y(p[1])}" r="${r}" fill="${col}" class="dot"/>`).join('');
+const axisSVG=(G,a)=>a.d==='v'?`<line x1="${G.X(a.k)}" y1="${G.Y(0)}" x2="${G.X(a.k)}" y2="${G.Y(G.H)}" class="axis"/>`:`<line x1="${G.X(0)}" y1="${G.Y(a.k)}" x2="${G.X(G.W)}" y2="${G.Y(a.k)}" class="axis"/>`;
+const primes=NM.split('').map(c=>c+"'");
+function cross(G,p){const x=G.X(p[0]),y=G.Y(p[1]);const g=document.createElementNS('http://www.w3.org/2000/svg','path');g.setAttribute('d',`M${x-8} ${y-8} L${x+8} ${y+8} M${x+8} ${y-8} L${x-8} ${y+8}`);g.setAttribute('stroke','var(--bad)');g.setAttribute('stroke-width','4');g.setAttribute('stroke-linecap','round');G.L(3).appendChild(g);setTimeout(()=>g.remove(),900)}
+
+/* ================= LECCIÓN 1: PLANO ================= */
+const plG=Grid($('#plG'),10,8,34);let plMode='exp',plPts=[],PL={ok:0,n:0,t:null,tries:0,done:false,opts:null};
+function walk(G,p,anim=true,col){const a=p[0],b=p[1];return`<path d="M${G.X(0)} ${G.Y(0)} H${G.X(a)}" class="${anim?'walk':''}" style="stroke:var(--ax);fill:none;stroke-width:3;stroke-linecap:round;${anim?'':'opacity:.35'}"/><path d="M${G.X(a)} ${G.Y(0)} V${G.Y(b)}" class="${anim?'walk y':''}" style="stroke:var(--ay);fill:none;stroke-width:3;stroke-linecap:round;${anim?'':'opacity:.35'}"/>`}
+function plDraw(){const G=plG;let l1='',l2='';
+  if(plMode==='exp'){plPts.forEach((p,i)=>{const last=i===plPts.length-1;l1+=walk(G,p,last);l2+=`<circle cx="${G.X(p[0])}" cy="${G.Y(p[1])}" r="7" fill="var(--pri)" class="dot ${last?'pop':''}"/><text x="${G.X(p[0])+9}" y="${G.Y(p[1])-9}" class="vl ci">${NM[i]}${cs(p)}</text>`})}
+  else if(plMode==='put'&&PL.done){l1=walk(G,PL.t,true);l2=`<circle cx="${G.X(PL.t[0])}" cy="${G.Y(PL.t[1])}" r="8" fill="var(--ok)" class="dot pop"/><text x="${G.X(PL.t[0])+10}" y="${G.Y(PL.t[1])-10}" class="vl ci">P${cs(PL.t)}</text>`}
+  else if(plMode==='read'&&PL.t){l2=`<circle cx="${G.X(PL.t[0])}" cy="${G.Y(PL.t[1])}" r="8" fill="var(--f2)" class="dot pop"/><text x="${G.X(PL.t[0])+10}" y="${G.Y(PL.t[1])-10}" class="vl c2">M</text>`;if(PL.done)l1=walk(G,PL.t,true)}
+  G.L(1).innerHTML=l1;G.L(2).innerHTML=l2}
+function plPanel(){const P=$('#plPanel');
+  if(plMode==='exp'){P.innerHTML=`<div class="def">${plPts.length?plPts.map((p,i)=>`<div><b>${NM[i]}${cs(p)}</b>: avanzas <b style="color:var(--ax)">${p[0]}</b> → y subes <b style="color:var(--ay)">${p[1]}</b> ↑</div>`).join(''):'Aún no hay puntos.'}</div><button class="btn btn-sec" id="plClr" style="margin-top:8px">🗑 Borrar puntos</button>`;return}
+  const sc=`<p class="muted" style="font-weight:800;margin:8px 0 0">Aciertos: ${PL.ok} de ${PL.n}</p>`;
+  if(plMode==='put')P.innerHTML=`<div class="rule">Ubica P${cs(PL.t)}</div><div class="stat" id="plStat"></div><button class="btn btn-primary" id="plNext" ${PL.done?'':'hidden'}>Siguiente punto →</button>${sc}`;
+  else P.innerHTML=`<div class="rule" style="font-size:20px">¿Cuáles son las coordenadas del punto M?</div><div class="opts" id="plOpts">${PL.opts.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('')}</div><div class="stat" id="plStat"></div><button class="btn btn-primary" id="plNext" ${PL.done?'':'hidden'}>Siguiente punto →</button>${sc}`}
+function plNew(){let a,b;do{a=rnd(1,10);b=rnd(1,8)}while(PL.t&&a===PL.t[0]&&b===PL.t[1]);PL.t=[a,b];PL.tries=0;PL.done=false;
+  if(plMode==='read'){const s=new Set([cs([a,b])]);[[b,a],[a+1,b],[a,b+1],[a-1,b],[b,a+1]].forEach(p=>{if(s.size<4&&p[0]>=0&&p[1]>=0)s.add(cs(p))});PL.opts=shuffle([...s])}
+  plDraw();plPanel();$('#plSay').innerHTML=plMode==='put'?'Desde el origen: primero avanza a la derecha y luego sube.':'Mira el punto naranja M: ¿cuánto avanzó y cuánto subió?'}
+$('#plMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;SFX.click();plMode=b.dataset.m;$$('#plMode .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(plMode==='exp'){plDraw();plPanel();$('#plSay').innerHTML='Toca cualquier cruce de la cuadrícula para ubicar un punto.'}else plNew()});
+plG.svg.addEventListener('click',e=>{const p=plG.snap(e);
+  if(plMode==='exp'){if(plPts.length>=6)plPts.shift();plPts.push(p);SFX.pop();$('#plSay').innerHTML=`Avanzas <b style="color:var(--ax)">${p[0]}</b> a la derecha y subes <b style="color:var(--ay)">${p[1]}</b>: el punto es <b>${cs(p)}</b>.`;plDraw();plPanel();markDone('plano');return}
+  if(plMode!=='put'||PL.done)return;const t=PL.t;
+  if(p[0]===t[0]&&p[1]===t[1]){PL.done=true;PL.n++;if(!PL.tries)PL.ok++;SFX.ok();pet('happy');plDraw();plPanel();$('#plStat').className='stat ok';$('#plStat').textContent='¡Correcto! Avanzaste '+t[0]+' y subiste '+t[1]+'.';markDone('plano')}
+  else{PL.tries++;SFX.bad();pet('sad',1200);cross(plG,p);const sw=p[0]===t[1]&&p[1]===t[0];$('#plStat').className='stat no';
+    if(PL.tries>=2){PL.done=true;PL.n++;plDraw();plPanel();$('#plStat').className='stat no';$('#plStat').textContent=`Mira: P${cs(t)} está a ${t[0]} a la derecha y ${t[1]} arriba.`}
+    else $('#plStat').textContent=sw?`Tocaste ${cs(p)}: ¡invertiste el orden! Primero X (derecha), luego Y (arriba).`:`Tocaste ${cs(p)}. Inténtalo otra vez.`}});
+$('#plPanel').addEventListener('click',e=>{if(e.target.closest('#plClr')){plPts=[];plDraw();plPanel();return}if(e.target.closest('#plNext')){SFX.click();plNew();return}
+  const o=e.target.closest('[data-o]');if(!o||PL.done||plMode!=='read')return;const ok=o.dataset.o===cs(PL.t);PL.done=true;PL.n++;if(ok)PL.ok++;
+  $$('#plOpts .opt').forEach(b=>{if(b.dataset.o===cs(PL.t))b.classList.add('good');else if(b===o)b.classList.add('bad');b.disabled=true});ok?SFX.ok():SFX.bad();pet(ok?'happy':'sad');plDraw();plPanel();
+  $$('#plOpts .opt').forEach(b=>{if(b.dataset.o===cs(PL.t))b.classList.add('good');else if(b.dataset.o===o.dataset.o)b.classList.add('bad');b.disabled=true});
+  $('#plStat').className='stat '+(ok?'ok':'no');$('#plStat').textContent=ok?'¡Correcto!':`M${cs(PL.t)}: avanza ${PL.t[0]} y sube ${PL.t[1]}.`;if(ok)markDone('plano')});
+plDraw();plPanel();
+
+/* ================= LABORATORIO: AMPLIACIÓN / REDUCCIÓN ================= */
+function TLab(root,cfg){const amp=cfg.mode==='amp';
+  root.innerHTML=`<p style="margin:0 0 6px;font-weight:800">Figura:</p><div class="chips" data-r="fig">${cfg.presets.map((p,i)=>`<button class="chip" aria-pressed="${i===0}" data-i="${i}">${p.n}</button>`).join('')}</div>
+  <p style="margin:0 0 6px;font-weight:800">${amp?'Factor de ampliación':'Factor de reducción'}:</p><div class="chips" data-r="k">${cfg.ks.map(k=>`<button class="chip" data-k="${k}">${amp?'×'+k+(k===2?' (doble)':k===3?' (triple)':''):'÷'+k+(k===2?' (mitad)':k===3?' (tercera parte)':'')}</button>`).join('')}</div>
+  <div class="labg"><div><svg class="gsvg" role="img" aria-label="Plano con la figura 1 y la figura 2"></svg><div class="leg"><span><i style="background:var(--f1)"></i>Figura 1 (original)</span><span><i style="background:var(--f2)"></i>Figura 2 (${amp?'ampliada':'reducida'})</span></div></div>
+  <div><table class="ctab"></table><div class="meas"></div><label class="row" style="margin-top:10px;font-weight:700;cursor:pointer"><input type="checkbox" class="rays" checked style="min-height:auto;width:20px;height:20px"> Ver rayos desde el origen</label><div class="def" style="margin-top:8px">✋ <b>Arrastra los puntos verdes</b> de la Figura 1 y observa cómo cambia la Figura 2.</div></div></div>`;
+  const G=Grid(root.querySelector('svg'),15,12,30),st={p:[],k:2,rays:true},tab=root.querySelector('.ctab'),meas=root.querySelector('.meas');let drag=null,raf=0;
+  const img=p=>amp?[p[0]*st.k,p[1]*st.k]:[p[0]/st.k,p[1]/st.k];
+  const lim=()=>amp?[Math.floor(15/st.k),Math.floor(12/st.k),1]:[15,12,st.k];
+  function setFig(i){const pr=cfg.presets[i];st.p=pr.p.map(q=>[...q]);setK(pr.k,true)}
+  function setK(k,quiet){st.k=k;root.querySelectorAll('[data-r=k] .chip').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===k)));
+    const[mx,my,s]=lim();let ch=false;st.p=st.p.map(([a,b])=>{const na=cl(Math.round(a/s)*s,0,Math.floor(mx/s)*s),nb=cl(Math.round(b/s)*s,0,Math.floor(my/s)*s);if(na!==a||nb!==b)ch=true;return[na,nb]});
+    if(ch&&!quiet)toast(amp?`Acercamos la figura al origen para que la ampliación ×${k} quepa en el plano.`:`Movimos los puntos a múltiplos de ${k} para que la división sea exacta.`);render(true)}
+  function render(anim){const P=st.p,Q=P.map(img),k=st.k;
+    G.L(0).innerHTML=st.rays?(amp?Q:P).map(p=>`<line x1="${G.X(0)}" y1="${G.Y(0)}" x2="${G.X(p[0])}" y2="${G.Y(p[1])}" class="ray"/>`).join(''):'';
+    G.L(1).innerHTML=shape(G,P,'f1')+shape(G,anim?P:Q,'f2');
+    G.L(2).innerHTML=labels(G,P,NM,'c1')+(anim?'':labels(G,Q,primes,'c2'));
+    G.L(3).innerHTML=P.map((p,i)=>`<circle class="hd" data-h="${i}" cx="${G.X(p[0])}" cy="${G.Y(p[1])}" r="10"><title>Arrastra ${NM[i]}</title></circle>`).join('');
+    tab.innerHTML=`<tr><th>Figura 1</th><th>Figura 2</th></tr><tr class="hrule"><td colspan="2">(a; b) → ${amp?`(${k}a; ${k}b)`:`(a ÷ ${k}; b ÷ ${k})`}</td></tr>`+P.map((p,i)=>`<tr><td>${NM[i]} = ${cs(p)}</td><td>${NM[i]}' = ${cs(Q[i])}</td></tr>`).join('');
+    const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys),w2=amp?w*k:w/k,h2=amp?h*k:h/k,word=amp?(k===2?'el doble':k===3?'el triple':`${k} veces`):(k===2?'la mitad':k===3?'la tercera parte':`la ${k}.ª parte`);
+    meas.innerHTML=`<div>Ancho: ${nf(w)} → <b style="color:var(--f2)">${nf(w2)}</b> cuadraditos</div><div>Alto: ${nf(h)} → <b style="color:var(--f2)">${nf(h2)}</b> cuadraditos</div><div>Misma <b>forma</b>, el tamaño es <b>${word}</b>.</div>`;
+    if(anim){cancelAnimationFrame(raf);const poly=G.L(1).lastChild,t0=performance.now();const step=now=>{const t=Math.min(1,(now-t0)/700),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;poly.setAttribute('points',pAttr(G,P.map((p,i)=>[p[0]+(Q[i][0]-p[0])*e,p[1]+(Q[i][1]-p[1])*e])));if(t<1)raf=requestAnimationFrame(step);else render(false)};raf=requestAnimationFrame(step)}}
+  root.addEventListener('click',e=>{const f=e.target.closest('[data-r=fig] .chip');if(f){SFX.click();root.querySelectorAll('[data-r=fig] .chip').forEach(b=>b.setAttribute('aria-pressed',String(b===f)));setFig(+f.dataset.i);return}
+    const k=e.target.closest('[data-r=k] .chip');if(k){SFX.click();setK(+k.dataset.k)}});
+  root.querySelector('.rays').addEventListener('change',e=>{st.rays=e.target.checked;render(false)});
+  G.svg.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');if(!h)return;drag=+h.dataset.h;G.svg.setPointerCapture(e.pointerId);e.preventDefault()});
+  G.svg.addEventListener('pointermove',e=>{if(drag===null)return;const[mx,my,s]=lim(),p=G.snap(e,s,Math.floor(mx/s)*s,Math.floor(my/s)*s),o=st.p[drag];if(p[0]!==o[0]||p[1]!==o[1]){st.p[drag]=p;SFX.click();render(false);markDone(cfg.mode)}});
+  ['pointerup','pointercancel'].forEach(t=>G.svg.addEventListener(t,()=>drag=null));
+  setFig(0)}
+TLab($('#ampLab'),{mode:'amp',ks:[2,3],presets:[{n:'🚩 Bandera',p:[[1,1],[4,1],[4,3],[1,3]],k:3},{n:'🔺 Triángulo',p:[[1,1],[4,1],[2,3]],k:2},{n:'🏠 Casita',p:[[1,1],[3,1],[3,2],[2,3],[1,2]],k:3},{n:'⬠ Trapecio',p:[[1,1],[4,1],[4,3],[1,4]],k:3}]});
+TLab($('#redLab'),{mode:'red',ks:[2,3],presets:[{n:'🔺 Triángulo',p:[[8,4],[14,4],[10,10]],k:2},{n:'⬠ Trapecio',p:[[6,6],[12,6],[9,12],[6,12]],k:3},{n:'⬟ Pentágono',p:[[8,4],[12,4],[14,8],[10,12],[6,8]],k:2},{n:'🏠 Casita',p:[[4,2],[12,2],[12,6],[8,10],[4,6]],k:2}]});
+
+/* ================= RETO: CONSTRUYE ================= */
+function Build(root,o){root.innerHTML=`${o.pick||''}<p class="bq" style="font-weight:800;font-size:17px;margin:0 0 8px"></p><div class="labg"><svg class="gsvg tap" role="img" aria-label="Cuadrícula: toca para ubicar el vértice"></svg><div><div class="tip"><div class="pet" data-s="idle"></div><div class="say bsay"></div></div><table class="ctab" style="margin-top:8px"></table><div class="row" style="margin-top:10px"><button class="btn btn-primary bnew">🔄 Nuevo reto</button></div></div></div>`;
+  mountPets();const G=Grid(root.querySelector('svg'),o.W,o.H,o.u||30);let ch,i,placed,tries,firsts,done;
+  const T=j=>ch.map(ch.pts[j]);
+  function draw(){const P=ch.pts,all=P.map((_,j)=>T(j)),cl2=ch.cls||'f2',lc=cl2==='fm'?'cm':'c2';
+    G.L(0).innerHTML=ch.axis?axisSVG(G,ch.axis):'';
+    G.L(1).innerHTML=shape(G,P,'f1',ch.closed!==false)+(done?shape(G,placed,cl2,ch.closed!==false):shape(G,placed,cl2,false));
+    G.L(2).innerHTML=labels(G,P,NM,'c1')+labels(G,placed,primes,lc,placed.length,all)+dots(G,placed,cl2==='fm'?'var(--mir)':'var(--f2)',6);
+    root.querySelector('.ctab').innerHTML=`<tr><th>Figura 1</th><th>Figura 2</th></tr><tr class="hrule"><td colspan="2">${ch.rule}</td></tr>`+P.map((p,j)=>`<tr><td>${NM[j]} = ${cs(p)}</td><td>${NM[j]}' = ${j<placed.length?cs(placed[j]):'?'}</td></tr>`).join('')}
+  function say(extra=''){const n=ch.pts.length;root.querySelector('.bsay').innerHTML=done?`¡Muy bien! Construiste la figura. Aciertos a la primera: <b>${firsts} de ${n}</b>.`:`Toca dónde va <b>${NM[i]}'</b>.${extra?'<br>'+extra:''}`}
+  function nuevo(){ch=o.make();i=0;placed=[];tries=0;firsts=0;done=false;root.querySelector('.bq').innerHTML=ch.q;draw();say()}
+  G.svg.addEventListener('click',e=>{if(done)return;const p=G.snap(e),t=T(i),n=ch.pts.length;
+    if(p[0]===t[0]&&p[1]===t[1]){placed.push(t);if(!tries)firsts++;tries=0;i++;SFX.pop();if(i>=n){done=true;SFX.win();pet('happy',2600);markDone(o.id,firsts,n)}draw();say();return}
+    tries++;SFX.bad();pet('sad',1100);cross(G,p);
+    if(tries>=2){placed.push(t);i++;tries=0;if(i>=n){done=true;markDone(o.id,firsts,n)}draw();say(`Era ${NM[i-1]}' = ${cs(t)}. ¡Sigue!`)}else say(o.hint(ch,i))});
+  root.querySelector('.bnew').addEventListener('click',()=>{SFX.click();nuevo()});
+  root.addEventListener('click',e=>{const c=e.target.closest('[data-pick]');if(c&&o.onPick){SFX.click();root.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',String(b===c)));o.onPick(+c.dataset.pick);nuevo()}});
+  nuevo();return{nuevo}}
+const fits=(P,f,W,H)=>P.map(f).every(q=>q[0]>=0&&q[1]>=0&&q[0]<=W&&q[1]<=H&&Number.isInteger(q[0])&&Number.isInteger(q[1]));
+const AMPF=[[[1,1],[3,1],[3,2],[1,2]],[[1,1],[4,1],[2,3]],[[1,1],[3,1],[3,2],[2,3],[1,2]],[[1,2],[3,2],[3,1],[5,3],[3,5],[3,4],[1,4]],[[1,1],[4,1],[4,3],[1,4]],[[2,1],[3,3],[2,5],[1,3]]];
+Build($('#ampBuild'),{id:'ampB',W:15,H:12,make(){for(;;){const P=pick(AMPF),k=pick([2,3]),dx=rnd(0,2),dy=rnd(0,1),Q=P.map(p=>[p[0]+dx,p[1]+dy]),f=p=>[p[0]*k,p[1]*k];if(fits(Q,f,15,12))return{pts:Q,map:f,rule:`(a; b) → (${k}a; ${k}b)`,q:`Amplía la figura verde <b>${k===2?'al doble (×2)':'al triple (×3)'}</b>: ubica cada vértice de la Figura 2.`}}},
+  hint:(c,i)=>{const p=c.pts[i],k=c.map([1,1])[0];return`${NM[i]} = ${cs(p)} → ${NM[i]}' = (${k} × ${p[0]}; ${k} × ${p[1]})`}});
+const REDF=[[[[8,4],[14,4],[10,10]],2],[[[6,6],[12,6],[9,12],[6,12]],3],[[[8,4],[12,4],[14,8],[10,12],[6,8]],2],[[[4,2],[12,2],[12,6],[8,10],[4,6]],2],[[[6,3],[12,3],[12,9],[6,9]],3],[[[3,3],[12,3],[9,9],[6,9]],3],[[[2,2],[10,2],[10,6],[2,10]],2]];
+Build($('#redBuild'),{id:'redB',W:15,H:12,make(){const[P,k]=pick(REDF);return{pts:P,map:p=>[p[0]/k,p[1]/k],rule:`(a; b) → (a ÷ ${k}; b ÷ ${k})`,q:`Reduce la figura verde <b>${k===2?'a la mitad (÷2)':'a la tercera parte (÷3)'}</b>: ubica cada vértice de la Figura 2.`}},
+  hint:(c,i)=>{const p=c.pts[i],k=Math.round(1/c.map([1,1])[0]);return`${NM[i]} = ${cs(p)} → ${NM[i]}' = (${p[0]} ÷ ${k}; ${p[1]} ÷ ${k})`}});
+
+/* ================= SIMETRÍA ================= */
+const star=(()=>{let s='';for(let i=0;i<10;i++){const r=i%2?19:46,a=-Math.PI/2+i*Math.PI/5;s+=`${(60+r*Math.cos(a)).toFixed(1)},${(64+r*Math.sin(a)).toFixed(1)} `}return s})();
+const EXS=[{n:'Mariposa',s:1,d:`<g transform="translate(60 64) scale(.95)"><g>${WING}</g><g transform="scale(-1 1)">${WING}</g>${BODY.replace(/<g class="ex x-happy">[\s\S]*?<\/g>|<g class="ex x-sad">[\s\S]*?<\/g>/g,'').replace('class="ex x-idle"','')}</g>`},
+ {n:'Bolsa de Gamarra',s:1,d:`<path d="M42 40 Q60 6 78 40" stroke="#7c2d12" stroke-width="4" fill="none"/><rect x="22" y="38" width="76" height="72" rx="4" fill="#ef4444"/><rect x="30" y="38" width="8" height="72" fill="#f59e0b"/><rect x="46" y="38" width="6" height="72" fill="#7c3aed"/><rect x="68" y="38" width="6" height="72" fill="#7c3aed"/><rect x="82" y="38" width="8" height="72" fill="#f59e0b"/>`},
+ {n:'Mariquita',s:1,d:`<g stroke="#111" stroke-width="2.5"><path d="M30 56 L16 48 M28 74 L12 74 M32 92 L18 102 M90 56 L104 48 M92 74 L108 74 M88 92 L102 102"/></g><circle cx="60" cy="30" r="13" fill="#1f2937"/><circle cx="60" cy="70" r="36" fill="#dc2626"/><path d="M60 34 V106" stroke="#111" stroke-width="2.5"/><g fill="#111"><circle cx="44" cy="56" r="6"/><circle cx="76" cy="56" r="6"/><circle cx="40" cy="80" r="7"/><circle cx="80" cy="80" r="7"/><circle cx="52" cy="97" r="5"/><circle cx="68" cy="97" r="5"/></g><circle cx="54" cy="27" r="3" fill="#fff"/><circle cx="66" cy="27" r="3" fill="#fff"/>`},
+ {n:'Estrella',s:1,d:`<polygon points="${star}" fill="#fbbf24" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>`},
+ {n:'Balanza',s:1,d:`<g fill="#a16207"><rect x="44" y="104" width="32" height="8" rx="2"/><rect x="57" y="28" width="6" height="78"/><rect x="18" y="34" width="84" height="5" rx="2"/><circle cx="60" cy="26" r="6"/></g><g stroke="#a16207" stroke-width="1.5"><path d="M24 39 L13 72 M24 39 L35 72 M96 39 L85 72 M96 39 L107 72"/></g><path d="M9 72 Q24 86 39 72 Z M81 72 Q96 86 111 72 Z" fill="#facc15" stroke="#a16207" stroke-width="2"/>`},
+ {n:'¿Y la letra F?',s:0,d:`<path d="M38 18 H88 V32 H54 V56 H80 V70 H54 V106 H38 Z" fill="#0ea5e9" stroke="#0369a1" stroke-width="2"/>`}];
+$('#symEx').innerHTML=EXS.map((x,i)=>`<button class="exs" data-x="${i}"><svg viewBox="0 0 120 120" aria-hidden="true"><g clip-path="url(#cpL)">${x.d}</g><g class="half2"><g clip-path="url(#cpR)" opacity=".92">${x.d}</g></g><line x1="60" y1="2" x2="60" y2="118" class="axis" style="stroke-width:2"/></svg><span class="xn">${x.n}</span></button>`).join('');
+$('#symEx').addEventListener('click',e=>{const b=e.target.closest('.exs');if(!b)return;const x=EXS[+b.dataset.x];SFX.pop();b.classList.add('fold');const sp=b.querySelector('.xn');
+  setTimeout(()=>{sp.innerHTML=x.s?'✅ ¡Coinciden! Es simétrica':'❌ No coinciden: no es simétrica';x.s?SFX.ok():SFX.bad();pet(x.s?'happy':'sad')},1000);setTimeout(()=>{b.classList.remove('fold')},2600);setTimeout(()=>{sp.textContent=x.n},4200);markDone('sim')});
+
+/* espejo mágico */
+const mG=Grid($('#mirG'),14,10,32);const M={ax:'v',k:7,pts:[],closed:false};
+const refl=p=>M.ax==='v'?[2*M.k-p[0],p[1]]:[p[0],2*M.k-p[1]];
+function mDraw(){const R=M.pts.map(refl),c=M.closed&&M.pts.length>2;mG.L(0).innerHTML=axisSVG(mG,{d:M.ax,k:M.k});
+  mG.L(1).innerHTML=(M.pts.length>1?shape(mG,M.pts,'f1',c)+shape(mG,R,'fm',c):'');mG.L(2).innerHTML=dots(mG,M.pts,'var(--f1)',5)+dots(mG,R,'var(--mir)',5)}
+function mInfo(p){if(!p){$('#mirInfo').innerHTML='Toca la cuadrícula a un lado del eje. ¡El reflejo aparece solo!';return}const r=refl(p),d=M.ax==='v'?Math.abs(p[0]-M.k):Math.abs(p[1]-M.k);
+  $('#mirInfo').innerHTML=`Punto ${cs(p)} → reflejo <b style="color:var(--mir)">${cs(r)}</b>.<br>Los dos están a <b>${d}</b> cuadradito${d===1?'':'s'} del eje, cada uno a un lado.`}
+mG.svg.addEventListener('click',e=>{const p=mG.snap(e),r=refl(p);if(r[0]<0||r[1]<0||r[0]>14||r[1]>10){toast('Su reflejo se saldría del plano: toca más cerca del eje.');return}M.pts.push(p);SFX.pop();mDraw();mInfo(p);markDone('sim')});
+$('#mirAx').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;SFX.click();M.ax=b.dataset.a;M.k=M.ax==='v'?7:5;M.pts=[];M.closed=false;$$('#mirAx .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#mirM').textContent=M.ax==='v'?'◀ Mover eje':'▼ Mover eje';$('#mirP').textContent=M.ax==='v'?'Mover eje ▶':'Mover eje ▲';mDraw();mInfo()});
+$('#mirM').addEventListener('click',()=>{M.k=Math.max(1,M.k-1);SFX.click();mDraw()});$('#mirP').addEventListener('click',()=>{M.k=Math.min(M.ax==='v'?13:9,M.k+1);SFX.click();mDraw()});
+$('#mirClose').addEventListener('click',()=>{M.closed=!M.closed;SFX.click();mDraw()});$('#mirUndo').addEventListener('click',()=>{M.pts.pop();SFX.click();mDraw();mInfo(M.pts.at(-1))});$('#mirClr').addEventListener('click',()=>{M.pts=[];M.closed=false;SFX.click();mDraw();mInfo()});
+const TPL={mariposa:[[0,4],[-2,1],[-4,1],[-5,3],[-3,5],[-6,6],[-6,9],[-4,10],[-2,9],[0,7]],casa:[[0,1],[-4,1],[-4,5],[-5,5],[0,9]],arbol:[[0,1],[-1,1],[-1,3],[-4,3],[-2,5],[-3,5],[-1,7],[-2,7],[0,9]],corazon:[[0,1],[-4,5],[-5,7],[-4,9],[-2,9],[0,7]]};
+$('#mirTpl').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;SFX.click();const T=TPL[b.dataset.t];
+  if(M.ax==='v'){M.k=7;M.pts=T.map(([dx,y])=>[7+dx,y])}else{M.k=4;M.pts=T.map(([dx,y])=>[y+2,4-dx]).map(([x,y])=>[x,y])}
+  M.closed=true;mDraw();$('#mirInfo').innerHTML='Esta es <b>media figura</b> en verde; el espejo dibuja la otra mitad en violeta. ¡Juntas forman la figura completa!';markDone('sim')});
+mDraw();
+/* completa la figura simétrica (ficha) */
+const SYMF=[{n:'a. Flecha',ax:{d:'v',k:5},p:[[1,1],[3,1],[3,6],[4,6],[2,8],[0,6],[1,6]]},{n:'b. Pentágono',ax:{d:'h',k:5},p:[[2,6],[4,6],[5,8],[3,9],[1,8]]},{n:'c. Octágono',ax:{d:'v',k:5},p:[[2,2],[4,2],[5,3],[5,5],[4,6],[2,6],[1,5],[1,3]]},{n:'d. Triángulo',ax:{d:'v',k:5},p:[[1,2],[5,2],[3,8]]},{n:'e. Letra T',ax:{d:'h',k:5},p:[[2,9],[8,9],[8,8],[6,8],[6,6],[4,6],[4,8],[2,8]]},{n:'f. Zigzag',ax:{d:'h',k:5},open:1,p:[[0,6],[2,9],[4,6],[6,9],[8,6],[10,9]]}];
+let symSel=0;
+Build($('#symBuild'),{id:'symB',W:10,H:10,u:32,pick:`<div class="chips">${SYMF.map((f,i)=>`<button class="chip" data-pick="${i}" aria-pressed="${i===0}">${f.n}</button>`).join('')}</div>`,onPick:i=>{symSel=i},
+  make(){const f=SYMF[symSel],a=f.ax;return{pts:f.p,closed:!f.open,axis:a,cls:'fm',map:p=>a.d==='v'?[2*a.k-p[0],p[1]]:[p[0],2*a.k-p[1]],rule:`Eje ${a.d==='v'?'vertical':'horizontal'}: ${a.d==='v'?'x':'y'} = ${a.k}`,q:`Dibuja la figura simétrica respecto al <b style="color:var(--mir)">eje ${a.d==='v'?'vertical':'horizontal'}</b> (línea violeta).`}},
+  hint:(c,i)=>{const p=c.pts[i],a=c.axis,d=a.d==='v'?Math.abs(p[0]-a.k):Math.abs(p[1]-a.k);return d===0?`${NM[i]} está sobre el eje: ¡su reflejo es el mismo punto!`:`${NM[i]} está a ${d} cuadradito${d>1?'s':''} del eje: cuenta ${d} al otro lado.`}});
+
+/* ================= TRASLACIÓN ================= */
+const tG=Grid($('#trG'),15,10,30),TR={p:[[1,1],[7,1],[5,5]],h:0,v:0};
+const vecTxt=(h,v)=>`${Math.abs(h)} ${h<0?'←':'→'}; ${Math.abs(v)} ${v<0?'↓':'↑'}`;
+function trDraw(){const P=TR.p,Q=P.map(p=>[p[0]+TR.h,p[1]+TR.v]);tG.L(0).innerHTML=(TR.h||TR.v)?P.map((p,i)=>`<line x1="${tG.X(p[0])}" y1="${tG.Y(p[1])}" x2="${tG.X(Q[i][0])}" y2="${tG.Y(Q[i][1])}" stroke="#0891b2" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arw)"/>`).join(''):'';
+  tG.L(1).innerHTML=shape(tG,P,'f1')+shape(tG,Q,'f2');tG.L(2).innerHTML=labels(tG,P,NM,'c1')+labels(tG,Q,primes,'c2');
+  $('#trVec').textContent=vecTxt(TR.h,TR.v);$('#trTab').innerHTML=`<tr><th>Figura 1</th><th>Figura 2</th></tr><tr class="hrule"><td colspan="2">(a; b) → (a ${TR.h<0?'−':'+'} ${Math.abs(TR.h)}; b ${TR.v<0?'−':'+'} ${Math.abs(TR.v)})</td></tr>`+P.map((p,i)=>`<tr><td>${NM[i]} = ${cs(p)}</td><td>${NM[i]}' = ${cs(Q[i])}</td></tr>`).join('')}
+$$('[data-mv]').forEach(b=>b.addEventListener('click',()=>{const[dx,dy]=b.dataset.mv.split(',').map(Number),h=TR.h+dx,v=TR.v+dy;if(TR.p.every(p=>p[0]+h>=0&&p[0]+h<=15&&p[1]+v>=0&&p[1]+v<=10)){TR.h=h;TR.v=v;SFX.pop();trDraw();markDone('tras')}else{SFX.bad();toast('¡La figura se saldría del plano!')}}));
+trDraw();
+const TRF=[[[1,1],[4,1],[3,3]],[[1,1],[3,1],[3,3],[1,3]],[[2,1],[4,2],[2,3]],[[1,1],[4,1],[4,2],[2,3]]];
+Build($('#trBuild'),{id:'trB',W:15,H:10,make(){for(;;){const P=pick(TRF),h=rnd(2,9),v=rnd(1,6),f=p=>[p[0]+h,p[1]+v];if(fits(P,f,15,10))return{pts:P,map:f,rule:`(a; b) → (a + ${h}; b + ${v})`,q:`Traslada la figura verde: <b>${h} →; ${v} ↑</b>`}}},
+  hint:(c,i)=>{const p=c.pts[i],q=c.map(p);return`Desde ${NM[i]} ${cs(p)} avanza ${q[0]-p[0]} → y sube ${q[1]-p[1]} ↑.`}});
+
+/* ================= PROGRESO Y NAVEGACIÓN ================= */
+const KEY='ars-data';let D=(()=>{try{return JSON.parse(store.get(KEY))||{}}catch(e){return{}}})();D.done=D.done||{};D.build=D.build||{};D.best=D.best||{};
+const save=()=>store.set(KEY,JSON.stringify(D));
+function markDone(id,firsts,n){D.done[id]=true;if(n){const b=D.build[id]||{c:0,best:0};b.c++;b.best=Math.max(b.best,Math.round(firsts/n*100));D.build[id]=b}save()}
+const SCR=['sInicio','sPlano','sAmp','sRed','sSim','sTras','sEj','sRes'];
+function show(id){SCR.forEach(s=>$('#'+s).hidden=s!==id);$$('nav [data-nav]').forEach(b=>{if(b.dataset.nav===id){b.setAttribute('aria-current','page');b.scrollIntoView({inline:'center',block:'nearest'})}else b.removeAttribute('aria-current')});scrollTo({top:0});
+  if(id==='sInicio')renderHome();if(id==='sRes')renderRes();if(id==='sEj'&&!Q.run)ejHome()}
+$$('nav [data-nav]').forEach(b=>b.addEventListener('click',()=>{SFX.click();show(b.dataset.nav)}));
+const LES=[{id:'sPlano',k:'plano',n:1,c:'#2563eb',t:'El plano cartesiano',d:'Ejes X e Y, origen y pares ordenados. Ubica y lee puntos.'},{id:'sAmp',k:'amp',n:2,c:'#ea580c',t:'Ampliación',d:'Duplica y triplica figuras multiplicando sus coordenadas.'},{id:'sRed',k:'red',n:3,c:'#16a34a',t:'Reducción',d:'Reduce figuras a la mitad o a la tercera parte dividiendo.'},{id:'sSim',k:'sim',n:4,c:'#7c3aed',t:'Simetría',d:'Eje de simetría, espejo mágico y figuras para completar.'},{id:'sTras',k:'tras',n:5,c:'#0891b2',t:'Traslación (bonus)',d:'Mueve figuras con flechas sin girarlas.'},{id:'sEj',k:'ej',n:6,c:'#db2777',t:'Ejercicios',d:'Preguntas de cada tema y los ejercicios de tu ficha.'}];
+function renderHome(){const has=!!D.name;$('#whoAsk').hidden=has;$('#whoHi').hidden=!has;$('#hdrName').textContent=has?D.name:'En el plano cartesiano';if(has)$('#hiName').textContent=D.name.split(' ')[0];
+  $('#lessons').innerHTML=LES.map(l=>`<button class="les" data-go="${l.id}"><span class="n" style="background:${l.c}">${l.n}</span><b>${l.t}</b><span>${l.d}</span><span class="st">${l.k==='ej'?Object.keys(D.best).length?`✔ ${Object.keys(D.best).length} temas resueltos`:'':D.done[l.k]?'✔ Explorado':''}</span></button>`).join('')}
+$('#lessons').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){SFX.click();show(b.dataset.go)}});
+function saveName(){const n=$('#pName').value.trim().replace(/\s+/g,' ');if(n.length<3){$('#nameErr').textContent='Escribe tu nombre y apellido.';SFX.bad();return}D.name=n;save();$('#nameErr').textContent='';SFX.ok();pet('happy');renderHome()}
+$('#saveName').addEventListener('click',saveName);$('#pName').addEventListener('keydown',e=>{if(e.key==='Enter')saveName()});
+let chgArm=0;$('#chgName').addEventListener('click',()=>{if(Date.now()-chgArm>4000){chgArm=Date.now();$('#chgName').textContent='¿Seguro? Se borra el progreso';return}D={done:{},build:{},best:{}};save();$('#chgName').textContent='Cambiar alumno';$('#pName').value='';renderHome()});
+
+/* ================= EJERCICIOS: GENERADORES ================= */
+const gridQ=(W,H,draw,u=30)=>({W,H,u,draw});
+const ptLab=(G,p,name,col='var(--f1)')=>`<circle cx="${G.X(p[0])}" cy="${G.Y(p[1])}" r="7" fill="${col}" class="dot"/><text x="${G.X(p[0])+9}" y="${G.Y(p[1])-9}" class="vl ci">${name}</text>`;
+function gPlace(){const t=[rnd(1,9),rnd(1,7)];return{type:'place',tag:'Plano cartesiano',prompt:`Ubica el punto <b>P${cs(t)}</b> en el plano.`,grid:gridQ(10,8,()=>''),ans:t,show:`P${cs(t)}`,hint:`Desde el origen avanza ${t[0]} a la derecha (eje X) y luego sube ${t[1]} (eje Y).`,exp:`P${cs(t)}: ${t[0]} a la derecha y ${t[1]} hacia arriba.`}}
+function gRead(){const a=rnd(1,9),b=rnd(1,7),c=cs([a,b]),s=new Set([c]);[[b,a],[a+1,b],[a,b+1],[a-1,b]].forEach(p=>{if(s.size<4&&p[0]>=0&&p[1]>=0)s.add(cs(p))});return{type:'mc',tag:'Plano cartesiano',prompt:'¿Cuáles son las coordenadas del punto M?',grid:gridQ(10,8,G=>ptLab(G,[a,b],'M','var(--f2)')),ans:c,opts:shuffle([...s]),show:'M'+c,hint:'Primero lee cuánto avanza en el eje X; luego cuánto sube en el eje Y.',exp:`M avanza ${a} y sube ${b}: M${c}.`}}
+const PMC=[['El eje horizontal del plano cartesiano se llama…','eje X',['eje Y','origen','ordenada'],'El eje horizontal es el eje X (de las abscisas).'],['El punto donde se cortan los ejes se llama…','origen',['abscisa','vértice','ordenada'],'Es el origen O(0; 0).'],['En el par ordenado (6; 2), el primer número indica…','cuánto avanzas a la derecha',['cuánto subes','la distancia al origen','el nombre del punto'],'El primer número es la abscisa: avance en el eje X.'],['El punto (4; 0) está sobre el…','eje X',['eje Y','origen','cuadrante superior'],'Como no sube nada (b = 0), está sobre el eje X.'],['¿(2; 5) y (5; 2) son el mismo punto?','No',['Sí','Solo a veces','Depende del eje'],'El orden importa: primero X, luego Y.']];
+function gPlanoMC(){const[q,a,w,e]=pick(PMC);return{type:'mc',tag:'Plano cartesiano',prompt:q,ans:a,opts:shuffle([a,...w]),show:a,hint:'Recuerda: P(a; b) → primero avanzas a, luego subes b.',exp:e}}
+const word=(amp,k)=>amp?(k===2?'al doble':'al triple'):(k===2?'a la mitad':'a la tercera parte');
+function gAmpTable(){for(;;){const P=pick(AMPF).slice(0,4),k=pick([2,3]),f=p=>[p[0]*k,p[1]*k];if(fits(P,f,15,12))return{type:'table',tag:'Ampliación',prompt:`Completa la tabla: amplía la figura <b>${word(1,k)}</b>.`,rule:`(a; b) → (${k}a; ${k}b)`,rows:P.map((p,i)=>({l:`${NM[i]} ${cs(p)}`,n:NM[i]+"'",v:f(p)})),show:P.map((p,i)=>`${NM[i]}'${cs(f(p))}`).join(' '),hint:`Multiplica las dos coordenadas por ${k}.`,exp:P.map((p,i)=>`${NM[i]}${cs(p)} → ${NM[i]}'(${k}×${p[0]}; ${k}×${p[1]}) = <b>${cs(f(p))}</b>`).join('<br>')}}}
+function gAmpPlace(){const k=pick([2,3]),p=[rnd(1,Math.floor(15/k)),rnd(1,Math.floor(12/k))],t=[p[0]*k,p[1]*k];return{type:'place',tag:'Ampliación',prompt:`El punto A${cs(p)} se amplía <b>${word(1,k)}</b>. Ubica A'.`,grid:gridQ(15,12,G=>ptLab(G,p,'A'),26),ans:t,show:`A'${cs(t)}`,hint:`A' = (${k} × ${p[0]}; ${k} × ${p[1]})`,exp:`A' = (${k} × ${p[0]}; ${k} × ${p[1]}) = <b>${cs(t)}</b>`}}
+function gAmpMC(){const v=rnd(0,3);if(v===0){const a=rnd(1,5),b=rnd(1,4),k=pick([2,3]),c=cs([a*k,b*k]),s=new Set([c]);[[a+k,b+k],[a*k,b],[a,b*k],[a*k+1,b*k]].forEach(p=>{if(s.size<4)s.add(cs(p))});return{type:'mc',tag:'Ampliación',prompt:`Si A${cs([a,b])} se amplía ${word(1,k)}, A' es…`,ans:c,opts:shuffle([...s]),show:c,hint:`Multiplica las dos coordenadas por ${k} (¡no sumes!).`,exp:`(${k}×${a}; ${k}×${b}) = <b>${c}</b>`}}
+  const L=[['Para ampliar una figura al doble, las coordenadas se deben…','multiplicar por 2',['dividir entre 2','adicionar 2','restar 2']],['Al ampliar una figura, se mantiene su…','forma',['tamaño','ubicación','número de cuadraditos']],['La ampliación genera una imagen de…','mayor tamaño',['menor tamaño','igual tamaño','otra forma']],['Para ampliar al triple usamos la regla…','(3a; 3b)',['(a + 3; b + 3)','(3a; b)','(a ÷ 3; b ÷ 3)']]],[q,a,w]=L[v-1];return{type:'mc',tag:'Ampliación',prompt:q,ans:a,opts:shuffle([a,...w]),show:a,hint:'Ampliar = multiplicar las dos coordenadas por el mismo número.',exp:`Respuesta: <b>${a}</b>.`}}
+function gRedTable(){const[P,k]=pick(REDF),Q=P.slice(0,4),f=p=>[p[0]/k,p[1]/k];return{type:'table',tag:'Reducción',prompt:`Completa la tabla: reduce la figura <b>${word(0,k)}</b>.`,rule:`(a; b) → (a ÷ ${k}; b ÷ ${k})`,rows:Q.map((p,i)=>({l:`${NM[i]} ${cs(p)}`,n:NM[i]+"'",v:f(p)})),show:Q.map((p,i)=>`${NM[i]}'${cs(f(p))}`).join(' '),hint:`Divide las dos coordenadas entre ${k}.`,exp:Q.map((p,i)=>`${NM[i]}${cs(p)} → (${p[0]}÷${k}; ${p[1]}÷${k}) = <b>${cs(f(p))}</b>`).join('<br>')}}
+function gRedPlace(){const k=pick([2,3]),t=[rnd(1,Math.floor(15/k)),rnd(1,Math.floor(12/k))],p=[t[0]*k,t[1]*k];return{type:'place',tag:'Reducción',prompt:`El punto B${cs(p)} se reduce <b>${word(0,k)}</b>. Ubica B'.`,grid:gridQ(15,12,G=>ptLab(G,p,'B'),26),ans:t,show:`B'${cs(t)}`,hint:`B' = (${p[0]} ÷ ${k}; ${p[1]} ÷ ${k})`,exp:`B' = (${p[0]} ÷ ${k}; ${p[1]} ÷ ${k}) = <b>${cs(t)}</b>`}}
+function gRedMC(){const v=rnd(0,3);if(v===0){const k=pick([2,3]),a=k*rnd(1,5),b=k*rnd(1,4),c=cs([a/k,b/k]),s=new Set([c]);[[a-k,b-k],[a/k,b],[a,b/k],[a*k,b*k]].forEach(p=>{if(s.size<4&&p[0]>=0&&p[1]>=0)s.add(cs(p))});return{type:'mc',tag:'Reducción',prompt:`Si B${cs([a,b])} se reduce ${word(0,k)}, B' es…`,ans:c,opts:shuffle([...s]),show:c,hint:`Divide las dos coordenadas entre ${k} (¡no restes!).`,exp:`(${a}÷${k}; ${b}÷${k}) = <b>${c}</b>`}}
+  const L=[['Si deseo que una figura se reduzca a su cuarta parte, las coordenadas se deben…','dividir entre 4',['multiplicar por 4','sumar 4','restar 4']],['La reducción genera una imagen de…','menor tamaño',['mayor tamaño','igual tamaño','otra forma']],['Para reducir a la mitad usamos la regla…','(a ÷ 2; b ÷ 2)',['(a − 2; b − 2)','(2a; 2b)','(a ÷ 2; b)']]],[q,a,w]=L[v-1];return{type:'mc',tag:'Reducción',prompt:q,ans:a,opts:shuffle([a,...w]),show:a,hint:'Reducir = dividir las dos coordenadas entre el mismo número.',exp:`Respuesta: <b>${a}</b>.`}}
+function gSymPlace(){const d=pick(['v','h']);let k,p,r;do{if(d==='v'){k=rnd(3,6);p=[rnd(0,9),rnd(1,7)];r=[2*k-p[0],p[1]]}else{k=rnd(3,5);p=[rnd(1,9),rnd(0,8)];r=[p[0],2*k-p[1]]}}while(r[0]<0||r[0]>10||r[1]<0||r[1]>8||(d==='v'?p[0]===k:p[1]===k));
+  const dist=d==='v'?Math.abs(p[0]-k):Math.abs(p[1]-k);return{type:'place',tag:'Simetría',prompt:`Ubica el punto P' simétrico de P respecto al <b style="color:var(--mir)">eje ${d==='v'?'vertical':'horizontal'}</b>.`,grid:gridQ(10,8,G=>axisSVG(G,{d,k})+ptLab(G,p,'P')),ans:r,show:`P'${cs(r)}`,hint:`P está a ${dist} cuadradito${dist>1?'s':''} del eje: cuenta ${dist} al otro lado.`,exp:`P${cs(p)} está a ${dist} del eje; su simétrico está a ${dist} del otro lado: <b>P'${cs(r)}</b>.`}}
+const AXV='<line x1="60" y1="2" x2="60" y2="118" class="axis" style="stroke-width:2"/>';
+const SHP=[[EXS[3].d+AXV,1,'La estrella tiene un eje vertical: sus mitades coinciden.'],[EXS[5].d+AXV,0,'La F no tiene sus dos mitades iguales.'],[EXS[2].d+AXV,1,'La mariquita es simétrica respecto a su eje.'],[`<rect x="15" y="35" width="90" height="50" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/><line x1="10" y1="90" x2="110" y2="30" class="axis" style="stroke-width:2"/>`,0,'Si doblas un rectángulo por su diagonal, las mitades NO coinciden.'],[`<path d="M60 104 C20 78 10 50 28 34 C42 22 56 30 60 42 C64 30 78 22 92 34 C110 50 100 78 60 104Z" fill="#f472b6" stroke="#be185d" stroke-width="2"/>`+AXV,1,'El corazón tiene un eje vertical.'],[`<path d="M15 50 H75 V32 L108 60 L75 88 V70 H15 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>`+AXV,0,'Con ese eje vertical, la flecha no tiene mitades iguales.'],[`<path d="M15 50 H75 V32 L108 60 L75 88 V70 H15 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/><line x1="2" y1="60" x2="118" y2="60" class="axis" style="stroke-width:2"/>`,1,'Con un eje horizontal, la flecha sí es simétrica.'],[`<path d="M38 16 H56 V88 H90 V104 H38 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>`+AXV,0,'La L no es simétrica respecto a ese eje.']];
+function gIsSym(){const[d,s,e]=pick(SHP);return{type:'mc',tag:'Simetría',prompt:'¿La línea violeta es un eje de simetría de la figura?',shape:`<svg viewBox="0 0 120 120">${d}</svg>`,ans:s?'Sí':'No',opts:['Sí','No'],show:s?'Sí':'No',hint:'Imagina que doblas el dibujo por la línea violeta: ¿las dos mitades quedan encima una de otra?',exp:e}}
+const SMC=[['El eje de simetría divide una figura en dos partes…','iguales',['diferentes','de distinto color','muy pequeñas'],'Las dos partes tienen la misma forma y tamaño.'],['Un punto y su reflejo están ___ del eje.','a la misma distancia',['a distinta distancia','siempre pegados','muy lejos'],'Cada punto y su reflejo están a la misma distancia del eje.'],['¿Qué figura tiene eje de simetría?','una mariposa',['la letra F','la letra L','un garabato'],'La mariposa tiene un eje que pasa por su cuerpo.'],['El concepto de simetría se asocia con…','el reflejo en un espejo',['multiplicar coordenadas','girar la figura','sumar números'],'La simetría es como reflejarse en un espejo.']];
+function gSymMC(){const[q,a,w,e]=pick(SMC);return{type:'mc',tag:'Simetría',prompt:q,ans:a,opts:shuffle([a,...w]),show:a,hint:'Piensa en una mariposa y su reflejo.',exp:e}}
+function gTrasPlace(){let p,h,v;do{p=[rnd(0,6),rnd(0,4)];h=rnd(1,8);v=rnd(1,6)}while(p[0]+h>15||p[1]+v>10);const t=[p[0]+h,p[1]+v];return{type:'place',tag:'Traslación',prompt:`Traslada el punto A${cs(p)}: <b>${h} →; ${v} ↑</b>. Ubica A'.`,grid:gridQ(15,10,G=>ptLab(G,p,'A'),26),ans:t,show:`A'${cs(t)}`,hint:`Desde A avanza ${h} a la derecha y sube ${v}.`,exp:`A' = (${p[0]} + ${h}; ${p[1]} + ${v}) = <b>${cs(t)}</b>`}}
+function gTrasMC(){const h=rnd(2,7),v=rnd(1,5),a=`${h} a la derecha y ${v} arriba`;return{type:'mc',tag:'Traslación',prompt:`La regla (a; b) → (a + ${h}; b + ${v}) significa mover la figura…`,ans:a,opts:shuffle([a,`${v} a la derecha y ${h} arriba`,`${h} a la izquierda y ${v} abajo`,`al ${h===2?'doble':'triple'}`]),show:a,hint:'Sumar a la primera coordenada = moverse en el eje X.',exp:`+${h} en X: ${h} a la derecha; +${v} en Y: ${v} arriba.`}}
+const FICHA=[
+ ()=>({type:'words',tag:'Ficha · 1',prompt:'Lee y completa con las palabras adecuadas:',lines:[['a. Ampliación es una transformación geométrica donde se ',{sel:['multiplican','dividen','suman'],v:'multiplican'},' los componentes de cada coordenada por un mismo número.'],['b. Reducción es una transformación geométrica donde se ',{sel:['multiplican','dividen','restan'],v:'dividen'},' los componentes de cada coordenada por un mismo número.'],['c. Cuando se amplía o se reduce una figura se mantiene su ',{sel:['forma','tamaño'],v:'forma'},', pero varía su ',{sel:['forma','tamaño'],v:'tamaño'},'.'],['d. La ',{sel:['ampliación','reducción'],v:'ampliación'},' genera una imagen de mayor tamaño.'],['e. La ',{sel:['ampliación','reducción'],v:'reducción'},' genera una imagen de menor tamaño.']],show:'multiplican · dividen · forma / tamaño · ampliación · reducción',hint:'Ampliar → multiplicar (más grande). Reducir → dividir (más pequeño). La forma no cambia.',exp:'a. multiplican · b. dividen · c. forma, tamaño · d. ampliación · e. reducción'}),
+ ()=>({type:'mc',tag:'Ficha · 2A',prompt:'Si deseo que una figura se amplíe al doble de su tamaño, las coordenadas se deben:',ans:'multiplicar por 2',opts:['multiplicar por 2','dividir entre 2','adicionar 2','restar 2'],show:'a. multiplicar por 2',hint:'Al doble = ×2.',exp:'Para ampliar al doble, multiplicamos las dos coordenadas por 2.'}),
+ ()=>({type:'mc',tag:'Ficha · 2B',prompt:'Si deseo que una figura se reduzca en su cuarta parte, las coordenadas se deben:',ans:'dividir entre 4',opts:['dividir entre 4','multiplicar por 4','sumar 4','restar 4'],show:'a. dividir entre 4',hint:'Cuarta parte = ÷4.',exp:'Para reducir a la cuarta parte, dividimos las dos coordenadas entre 4.'}),
+ ()=>({type:'table',tag:'Ficha · 3',prompt:'Determina la ampliación de los siguientes pares ordenados:',rule:'(a; b) → (3a; 2b)',rows:[[1,1],[4,1],[4,3],[1,4]].map((p,i)=>({l:`${NM[i]} ${cs(p)}`,n:NM[i]+"'",v:[3*p[0],2*p[1]]})),show:"A'(3; 2) B'(12; 2) C'(12; 6) D'(3; 8)",hint:'Multiplica la primera coordenada por 3 y la segunda por 2.',exp:"A'(3; 2) · B'(12; 2) · C'(12; 6) · D'(3; 8)<br><small>Ojo: como los factores son distintos (3 y 2), la figura se estira y cambia de forma.</small>"}),
+ ()=>({type:'table',tag:'Ficha · 4',prompt:'Determina la reducción de los siguientes pares ordenados:',rule:'(a; b) → (a ÷ 3; b ÷ 3)',rows:[[18,9],[9,9],[12,6]].map((p,i)=>({l:`${NM[i]} ${cs(p)}`,n:NM[i]+"'",v:[p[0]/3,p[1]/3]})),show:"A'(6; 3) B'(3; 3) C'(4; 2)",hint:'Divide las dos coordenadas entre 3.',exp:"A'(6; 3) · B'(3; 3) · C'(4; 2)"}),
+ ()=>({type:'table',tag:'Ficha · 6',prompt:'Observa el gráfico y determina las coordenadas de los puntos de ampliación:',grid:gridQ(9,7,G=>shape(G,[[2,1],[2,3],[4,3],[4,1]],'f1')+shape(G,[[4,2],[4,6],[8,6],[8,2]],'f2')+labels(G,[[2,1],[2,3],[4,3],[4,1]],['R','S','T','U'],'c1')+labels(G,[[4,2],[4,6],[8,6],[8,2]],["R'","S'","T'","U'"],'c2'),32),rule:'Figura ampliada',rows:[[2,1],[2,3],[4,3],[4,1]].map((p,i)=>({l:`${'RSTU'[i]} ${cs(p)}`,n:'RSTU'[i]+"'",v:[2*p[0],2*p[1]]})),show:"R'(4; 2) S'(4; 6) T'(8; 6) U'(8; 2)",hint:"Lee en el gráfico cada punto naranja: cuánto avanza y cuánto sube. ¡Es la ampliación al doble!",exp:"R'(4; 2) · S'(4; 6) · T'(8; 6) · U'(8; 2): cada coordenada es el doble."}),
+ ()=>({type:'place',tag:'Ficha · Simetría',prompt:'Dibuja la figura simétrica: ubica C\', el reflejo de la punta C respecto al eje.',grid:gridQ(10,10,G=>axisSVG(G,{d:'v',k:5})+shape(G,[[1,2],[5,2],[3,8]],'f1')+labels(G,[[1,2],[5,2],[3,8]],['A','B','C'],'c1'),30),ans:[7,8],show:"C'(7; 8)",hint:'C está a 2 cuadraditos del eje: cuenta 2 al otro lado, a la misma altura.',exp:"C(3; 8) está a 2 del eje x = 5 → C'(7; 8)."})];
+const CATS=[{id:'plano',n:'Plano cartesiano',c:'#2563eb',g:[gPlace,gRead,gPlanoMC,gPlace]},{id:'amp',n:'Ampliación',c:'#ea580c',g:[gAmpTable,gAmpPlace,gAmpMC]},{id:'red',n:'Reducción',c:'#16a34a',g:[gRedTable,gRedPlace,gRedMC]},{id:'sim',n:'Simetría',c:'#7c3aed',g:[gSymPlace,gIsSym,gSymMC,gIsSym]},{id:'tras',n:'Traslación',c:'#0891b2',g:[gTrasPlace,gTrasMC,gTrasPlace]},{id:'ficha',n:'Ejercicios de la ficha',c:'#db2777',fixed:FICHA},{id:'todo',n:'Evaluación: todo mezclado',c:'#f59e0b',g:[gPlace,gRead,gAmpTable,gAmpPlace,gAmpMC,gRedTable,gRedPlace,gRedMC,gSymPlace,gIsSym,gTrasPlace]}];
+
+/* ================= EJERCICIOS: MOTOR ================= */
+let Q={run:false};
+const starsOf=(p,m)=>{const r=p/m;return r>=.9?3:r>=.7?2:r>=.5?1:0},starStr=k=>'★'.repeat(k)+`<span class="off">${'★'.repeat(3-k)}</span>`;
+function ejHome(){$('#ejPick').hidden=false;$('#ejRun').hidden=true;$('#ejFin').hidden=true;$('#ejCats').innerHTML=CATS.map(c=>{const b=D.best[c.id];return`<button class="les" data-cat="${c.id}"><span class="n" style="background:${c.c}">${c.fixed?'📄':c.id==='todo'?'★':'✎'}</span><b>${c.n}</b><span class="stars">${starStr(b?b.stars:0)}</span><span>${b?`Mejor: ${b.pts}/${b.max}`:'Sin empezar'}</span></button>`}).join('')}
+$('#ejCats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;if(!D.name){toast('Primero escribe tu nombre en Inicio.');show('sInicio');$('#pName').focus();return}SFX.click();startCat(b.dataset.cat)});
+function startCat(id){const c=CATS.find(x=>x.id===id);let list;if(c.fixed)list=c.fixed.map(f=>f());else{let o=[];while(o.length<10)o=o.concat(shuffle(c.g));list=o.slice(0,10).map(g=>g())}
+  Q={run:true,cat:c,list,n:list.length,i:0,pts:0,log:[]};$('#qCat').textContent=c.n;$('#ejPick').hidden=true;$('#ejFin').hidden=true;$('#ejRun').hidden=false;renderQ()}
+function answerUI(q){if(q.type==='mc')return`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  if(q.type==='table')return`<table class="ctab"><tr><th>Figura 1</th><th>Figura 2</th></tr><tr class="hrule"><td colspan="2">${q.rule}</td></tr>${q.rows.map(r=>`<tr><td>${r.l}</td><td>${r.n} (<input class="tin" inputmode="numeric" data-v="${r.v[0]}" aria-label="${r.n} primera coordenada">; <input class="tin" inputmode="numeric" data-v="${r.v[1]}" aria-label="${r.n} segunda coordenada">)</td></tr>`).join('')}</table>`;
+  if(q.type==='words')return`<div class="wsent">${q.lines.map(l=>`<div>${l.map(p=>typeof p==='string'?p:`<select class="tin" data-v="${p.v}" style="width:auto"><option value="">¿…?</option>${p.sel.map(o=>`<option>${o}</option>`).join('')}</select>`).join('')}</div>`).join('')}</div>`;
+  return`<div class="stat" id="plc">👆 Toca el plano para ubicar el punto.</div>`}
+function renderQ(){const q=Q.list[Q.i];Q.tries=0;Q.done=false;Q.sel=null;$('#qCount').textContent=`Pregunta ${Q.i+1} de ${Q.n}`;$('#qPts').textContent=Q.pts;$('#qBar').style.width=(Q.i/Q.n*100)+'%';
+  $('#qCard').innerHTML=`<div class="qhead"><span class="tag">${q.tag}</span><div class="minibf pet" data-s="idle"></div></div><div class="qtext">${q.prompt}</div>${q.shape?`<div class="qshape">${q.shape}</div>`:''}${q.grid?`<div class="qfig"><svg class="gsvg ${q.type==='place'?'tap':''}" id="qG" role="img" aria-label="Plano cartesiano"></svg></div>`:''}${answerUI(q)}<div id="hintBox"></div><div id="fbBox"></div><div class="qact"><button class="btn btn-sec" id="hintBtn">💡 Pista</button>${q.type!=='mc'?'<button class="btn btn-primary" id="chkBtn">Comprobar</button>':''}<button class="btn btn-primary" id="nextBtn" hidden>${Q.i+1<Q.n?'Siguiente →':'Ver resultado'}</button></div>`;
+  mountPets();if(q.grid){Q.G=Grid($('#qG'),q.grid.W,q.grid.H,q.grid.u);Q.G.L(1).innerHTML=q.grid.draw(Q.G);if(q.type==='place')Q.G.svg.addEventListener('click',e=>{if(Q.done)return;Q.sel=Q.G.snap(e);SFX.pop();Q.G.L(3).innerHTML=`<circle cx="${Q.G.X(Q.sel[0])}" cy="${Q.G.Y(Q.sel[1])}" r="8" fill="var(--pri)" class="dot pop"/><text x="${Q.G.X(Q.sel[0])+10}" y="${Q.G.Y(Q.sel[1])+20}" class="vl ci">${cs(Q.sel)}</text>`;$('#plc').textContent=`Elegiste ${cs(Q.sel)}. Pulsa “Comprobar”.`;$('#plc').className='stat'})}}
+function finishQ(ok,u){const q=Q.list[Q.i];Q.done=true;const g=ok?(Q.tries<=1?10:5):0;Q.pts+=g;$('#qPts').textContent=Q.pts;Q.log.push({ok,t:strip(q.prompt),a:q.show});
+  $('#fbBox').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?pick(['¡Correcto!','¡Excelente!','¡Muy bien!'])+` +${g} puntos`:'La respuesta correcta es: '+q.show}<div class="exp">${q.exp}</div></div>`;ok?SFX.ok():SFX.bad();pet(ok?'happy':'sad');
+  ['#chkBtn','#hintBtn'].forEach(s=>{const b=$(s);if(b)b.hidden=true});const n=$('#nextBtn');n.hidden=false;n.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function retry(m){Q.tries++;SFX.bad();pet('sad',1200);$('#fbBox').innerHTML=`<div class="fb try">${m} Te queda 1 intento.</div>`;showHint()}
+function showHint(){$('#hintBox').innerHTML=`<div class="hint">💡 ${Q.list[Q.i].hint}</div>`;const h=$('#hintBtn');if(h)h.hidden=true}
+const nv=s=>{const t=String(s).replace(/\s/g,'').replace(',','.');return t===''?NaN:Number(t)};
+$('#qCard').addEventListener('click',e=>{const q=Q.list[Q.i];if(!q)return;if(e.target.closest('#hintBtn')){SFX.hint();showHint();return}
+  if(e.target.closest('#nextBtn')){Q.i++;Q.i>=Q.n?finishCat():renderQ();$('#ejRun').scrollIntoView({block:'start'});return}if(Q.done)return;
+  const o=e.target.closest('.opt');if(o&&q.type==='mc'){const v=q.opts[+o.dataset.i],ok=v===q.ans;$$('#qCard .opt').forEach((b,i)=>{if(q.opts[i]===q.ans)b.classList.add('good');else if(b===o)b.classList.add('bad');b.disabled=true});Q.tries=1;finishQ(ok);return}
+  if(e.target.closest('#chkBtn'))check()});
+$('#qCard').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();Q.done?$('#nextBtn').click():check()}});
+function check(){const q=Q.list[Q.i];
+  if(q.type==='place'){if(!Q.sel){toast('Toca el plano para elegir un punto.');return}Q.tries++;const ok=Q.sel[0]===q.ans[0]&&Q.sel[1]===q.ans[1];
+    if(ok||Q.tries>=2){if(!ok){Q.G.L(3).insertAdjacentHTML('beforeend',`<circle cx="${Q.G.X(q.ans[0])}" cy="${Q.G.Y(q.ans[1])}" r="8" fill="var(--ok)" class="dot pop"/><text x="${Q.G.X(q.ans[0])+10}" y="${Q.G.Y(q.ans[1])-10}" class="vl ci">${cs(q.ans)} ✔</text>`)}finishQ(ok)}else{cross(Q.G,Q.sel);retry(`${cs(Q.sel)} no es correcto.`)}return}
+  const F=$$('#qCard .tin');if(F.some(f=>f.value.trim()==='')){toast('Completa todos los casilleros.');return}let all=true;
+  F.forEach(f=>{const ok=f.tagName==='SELECT'?f.value===f.dataset.v:nv(f.value)===Number(f.dataset.v);f.classList.toggle('ok',ok);f.classList.toggle('no',!ok);if(!ok)all=false});Q.tries++;
+  if(all||Q.tries>=2){if(!all)F.forEach(f=>{if(f.classList.contains('no'))f.value=f.dataset.v});F.forEach(f=>f.disabled=true);finishQ(all)}else{retry('Revisa los casilleros en rojo.');F.forEach(f=>f.addEventListener('input',()=>f.classList.remove('no'),{once:true}))}}
+$('#qExit').addEventListener('click',()=>{SFX.click();Q.run=false;ejHome()});
+function finishCat(){const c=Q.cat,max=Q.n*10,k=starsOf(Q.pts,max),prev=D.best[c.id];if(!prev||Q.pts>prev.pts){D.best[c.id]={pts:Q.pts,max,stars:k};save()}Q.run=false;
+  $('#ejRun').hidden=true;const f=$('#ejFin');f.hidden=false;
+  f.innerHTML=`<div class="pet" data-s="idle" style="width:120px;height:100px;margin:0 auto"></div><h2 style="font-size:26px">${c.n}</h2><div class="stars" style="font-size:36px">${starStr(k)}</div><div class="score">${Q.pts}<span style="font-size:22px;color:var(--mute)">/${max}</span></div><p style="font-weight:800">${k===3?'¡Excelente! Dominas este tema.':k===2?'¡Muy bien! Revisa tus errores.':k===1?'¡Buen intento! Repasa la lección y vuelve a intentarlo.':'¡No te rindas! Repasa la lección con los gráficos y vuelve.'}</p>
+  <div class="rev">${Q.log.map((l,i)=>`<div><b>${l.ok?'✅':'❌'}</b><span><span class="muted" style="font-weight:700">${i+1}.</span> ${esc(l.t)}<br><span class="muted" style="font-weight:700">Respuesta:</span> ${esc(l.a)}</span></div>`).join('')}</div>
+  <div class="row" style="justify-content:center"><button class="btn btn-primary" data-f="again">🔄 Repetir</button><button class="btn btn-sec" data-f="home">📝 Otros temas</button></div>`;mountPets();k>=2?SFX.win():SFX.bad();pet(k>=2?'happy':'sad',3000);scrollTo({top:0})}
+$('#ejFin').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;SFX.click();b.dataset.f==='again'?startCat(Q.cat.id):ejHome()});
+
+/* ================= RESULTADOS ================= */
+const BN={ampB:'Reto: construir ampliación',redB:'Reto: construir reducción',symB:'Reto: completar simetría',trB:'Reto: trasladar figura'};
+function resText(){const L=['AMPLIACIÓN, REDUCCIÓN Y SIMETRÍA',`Alumno(a): ${D.name||'(sin nombre)'}`,`Fecha: ${new Date().toLocaleDateString('es-PE')}`,'','Lecciones exploradas: '+(LES.filter(l=>D.done[l.k]).map(l=>l.t).join(', ')||'ninguna'),''];
+  Object.entries(BN).forEach(([k,n])=>{const b=D.build[k];L.push(`${n}: ${b?`${b.c} vez/veces, mejor ${b.best}% a la primera`:'sin realizar'}`)});L.push('');
+  CATS.forEach(c=>{const b=D.best[c.id];L.push(`Ejercicios · ${c.n}: ${b?`${b.pts}/${b.max} (${'★'.repeat(b.stars)}${'☆'.repeat(3-b.stars)})`:'sin realizar'}`)});return L.join('\n')}
+function renderRes(){$('#resWho').textContent=D.name?`Alumno(a): ${D.name}`:'Escribe tu nombre en Inicio para guardar tus resultados.';
+  $('#resBody').innerHTML=LES.filter(l=>l.k!=='ej').map(l=>`<tr><td>📘 ${l.t}</td><td>${D.done[l.k]?'✔':'—'}</td><td class="r">${D.done[l.k]?'Explorado':''}</td></tr>`).join('')+Object.entries(BN).map(([k,n])=>{const b=D.build[k];return`<tr><td>🧩 ${n}</td><td class="stars">${b?starStr(b.best>=90?3:b.best>=70?2:b.best>=50?1:0):starStr(0)}</td><td class="r">${b?b.best+'%':'—'}</td></tr>`}).join('')+CATS.map(c=>{const b=D.best[c.id];return`<tr><td>📝 ${c.n}</td><td class="stars">${starStr(b?b.stars:0)}</td><td class="r">${b?`${b.pts}/${b.max}`:'—'}</td></tr>`}).join('');$('#copyWrap').hidden=true}
+$('#copyRes').addEventListener('click',async()=>{const t=resText();try{await navigator.clipboard.writeText(t);toast('📋 ¡Copiado! Pégalo en un mensaje para tu profesor.');SFX.ok()}catch(e){$('#copyWrap').hidden=false;$('#copyTxt').value=t;$('#copyTxt').select()}});
+let rArm=0;$('#resetRes').addEventListener('click',()=>{if(Date.now()-rArm>4000){rArm=Date.now();$('#resetRes').textContent='¿Seguro? Toca otra vez';return}D={name:D.name,done:{},build:{},best:{}};save();renderRes();$('#resetRes').textContent='Borrar mi progreso';toast('Progreso borrado.')});
+
+show('sInicio');
+}
+
+</script>
+</body>
+</html>
