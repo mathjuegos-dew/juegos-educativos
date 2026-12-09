@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuestionario Pitágoras</title>
+<meta name="claude:search" content="Cuestionario interactivo del teorema de Pitágoras para primaria. El alumno escribe su nombre, elige un tema (elementos del triángulo rectángulo, cuadrados y raíces, hallar la hipotenusa, hallar un cateto, problemas de la vida real, ¿es rectángulo?) y resuelve ejercicios completando los pasos, eligiendo opciones o tocando la figura, con pistas y resolución. Incluye evaluación final, ficha de práctica, repaso con demostración animada de las áreas, resultados para copiar al profesor, mascota gato y modo noche. Estilo de cuaderno cuadriculado.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly digital workbook for 10–11 year olds: clear, calm, encouraging
+   IDEA: a squared-paper math notebook where the three squares a², b², c² live in the margins
+   PICTURE: the question card with its figure and fill-in steps; the animated area proof in Repaso
+   COLOUR+TYPE: indigo header, a² sky blue, b² orange, c² green, gold stars on grid paper; Fredoka + Nunito, Dancing Script signature
+   LAYOUT: sticky header with nav, one centred column (max 860px), cards stack on phones */
+:root{--bg:#f3f6fb;--grid:rgba(79,70,229,.07);--card:#fff;--ink:#1b2240;--mute:#5b6585;--line:#dfe5f1;--pri:#4f46e5;--head:#1e2a78;--A:#0ea5e9;--B:#f97316;--C:#16a34a;--ok:#16a34a;--bad:#e11d48;--gold:#f59e0b;--field:#f7f9fd;--panel:var(--card);--red:var(--bad);--gr:var(--C);--cy:var(--pri);color-scheme:light}
+body.night{--bg:#0b1020;--grid:rgba(148,163,255,.06);--card:#141b33;--ink:#e8edff;--mute:#9aa6c8;--line:#27304f;--pri:#8b93ff;--head:#0f1740;--A:#38bdf8;--B:#fb923c;--C:#22c55e;--ok:#22c55e;--bad:#fb7185;--gold:#fbbf24;--field:#0f1630;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:120px}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background-color .3s,color .3s}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.15;margin:0;text-wrap:balance;font-weight:600}
+button{font-family:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 16px Nunito,sans-serif;cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.97)}.btn:hover{border-color:var(--pri)}
+.btn-primary{background:var(--pri);border-color:var(--pri);color:#fff}.btn-primary:hover{filter:brightness(1.08)}
+.btn-sec{background:var(--field)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.opt:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3.5vw,26px);box-shadow:0 6px 24px rgba(30,42,120,.07)}
+input,select{font:700 18px Nunito,sans-serif;min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink)}
+.A{color:var(--A)}.B{color:var(--B)}.C{color:var(--C)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* mascota: gato */
+.pet svg{width:100%;height:100%;overflow:visible;display:block}
+.pet .ex{display:none}
+.pet[data-s=idle] .x-idle,.pet[data-s=happy] .x-happy,.pet[data-s=sad] .x-sad,.pet[data-s=scared] .x-scared{display:inline}
+.pet .c-head{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes bob{50%{transform:translateY(-2px) rotate(-2deg)}}
+.pet .c-tail{animation:wag 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 100%}
+@keyframes wag{50%{transform:rotate(14deg)}}
+.pet .eyes{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.pet .ear{transform-box:fill-box;transition:transform .25s}
+.pet .ear-l{transform-origin:100% 100%}.pet .ear-r{transform-origin:0% 100%}
+.pet[data-s=idle] .ear-r{animation:twitch 5s infinite}@keyframes twitch{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(12deg)}96%{transform:rotate(-4deg)}}
+.pet[data-s=happy] svg{animation:hop .45s ease-out 3}@keyframes hop{40%{transform:translateY(-9px) scale(1.06)}}
+.pet[data-s=happy] .c-tail{animation-duration:.35s}
+.pet[data-s=sad] .ear-l{transform:rotate(-38deg) translateY(4px)}.pet[data-s=sad] .ear-r{transform:rotate(38deg) translateY(4px)}
+.pet[data-s=sad] .c-tail{animation:none;transform:rotate(30deg)}.pet[data-s=sad] .c-head{animation:none;transform:translateY(3px)}
+.pet[data-s=scared] svg{animation:shk .12s linear infinite}@keyframes shk{25%{transform:translateX(-2px) rotate(-3deg)}75%{transform:translateX(2px) rotate(3deg)}}
+.pet[data-s=scared] .ear-l{transform:rotate(-60deg)}.pet[data-s=scared] .ear-r{transform:rotate(60deg)}
+.pet[data-s=scared] .c-tail path{stroke-width:13}.pet[data-s=scared] .p-rim{stroke:#ff4b72}
+.pet .p-light{animation:bl 1.2s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
+.pet .tear{animation:tear 1s ease-in infinite}@keyframes tear{to{transform:translateY(10px);opacity:0}}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="chG" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#ffd08a"/><stop offset=".55" stop-color="#f59e42"/><stop offset="1" stop-color="#d9741f"/></radialGradient>
+</defs></svg>
+
+<style>
+header{position:sticky;top:0;z-index:30;background:var(--head);color:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.hbar{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 14px}
+.logo{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.logo svg{width:40px;height:40px;flex:none}
+.logo b{font:600 19px Fredoka,sans-serif;display:block;line-height:1.1}.logo small{color:#c7cdf5;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.rb{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.rb svg{width:20px;height:20px}.rb:hover{border-color:#fff}
+nav{max-width:860px;margin:0 auto;display:flex;gap:5px;padding:0 8px 10px;overflow-x:auto}
+nav button{flex:1 0 auto;border:0;background:rgba(255,255,255,.08);color:#dfe3ff;font:800 13px Nunito,sans-serif;padding:8px 9px;border-radius:999px;min-height:40px;cursor:pointer;white-space:nowrap}
+nav button[aria-current=page]{background:#fff;color:var(--head)}
+body.night nav button[aria-current=page]{color:#0f1740}
+main{max-width:860px;margin:0 auto;padding:18px 14px 10px}
+.sig{text-align:center;color:var(--mute);font-size:13px;padding:22px 10px 30px}
+.sig span{font:700 22px 'Dancing Script',cursive;background:linear-gradient(90deg,var(--pri),var(--B),#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:4px;white-space:nowrap}
+.say{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:9px 13px;font-weight:700;font-size:15px}
+.say::before{content:"";position:absolute;left:-10px;top:20px;border:8px solid transparent;border-left:0;border-right-color:var(--line)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:14px;font-weight:800;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+<header>
+  <div class="hbar">
+    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" fill="#38bdf8"/><rect x="28" y="8" width="13" height="13" rx="2" fill="#fb923c"/><path d="M8 42 L22 24 L40 42 Z" fill="none" stroke="#22c55e" stroke-width="4" stroke-linejoin="round"/><path d="M22 24 l4 4 l-4 4" fill="none" stroke="#fff" stroke-width="2"/></svg><div><b>Teorema de Pitágoras</b><small id="hdrName">Cuestionario interactivo</small></div></div>
+    <button class="rb" id="sndBtn" aria-label="Sonido"></button><button class="rb" id="modeBtn" aria-label="Modo noche"></button>
+  </div>
+  <nav aria-label="Secciones"><button data-nav="sInicio" aria-current="page">🏠 Inicio</button><button data-nav="sRepaso">📘 Repaso</button><button data-nav="sFicha">📝 Ficha</button><button data-nav="sRes">📊 Resultados</button></nav>
+</header>
+
+<main>
+<!-- ===== INICIO ===== -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;background:linear-gradient(135deg,var(--card),var(--field))}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(30px,6vw,44px);font-weight:700}
+.hero p{margin:8px 0 0;font-size:17px;color:var(--mute)}
+.formula{font:700 clamp(32px,7vw,46px) Fredoka,sans-serif;margin-top:10px}
+.catbox{display:flex;align-items:center;gap:10px}.catbox .pet{width:96px;height:106px;flex:none}
+.who{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.who input{flex:1 1 220px}
+.prog{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--A),var(--C));border-radius:8px;transition:width .5s}
+.h2row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:24px 0 10px}.h2row h2{font-size:clamp(22px,4.5vw,28px)}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.sec{display:flex;flex-direction:column;gap:6px;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:16px;cursor:pointer;position:relative;transition:transform .15s,border-color .15s}
+.sec:hover{transform:translateY(-3px);border-color:var(--pri)}
+.sec .n{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:700 18px Fredoka,sans-serif;color:#fff}
+.sec b{font:600 18px Fredoka,sans-serif}.sec span{color:var(--mute);font-size:14px}
+.sec .st{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px;font-weight:800;font-size:14px}
+.stars,.sec .stars{color:var(--gold);letter-spacing:2px;font-size:18px}.stars .off,.sec .stars .off{color:var(--line)}
+.sec.eval{border-color:var(--gold);background:linear-gradient(135deg,var(--card),rgba(245,158,11,.1))}
+</style>
+<section id="sInicio">
+  <div class="card hero">
+    <div><h1>Teorema de Pitágoras</h1><p>En todo triángulo rectángulo, el cuadrado de la hipotenusa es igual a la suma de los cuadrados de los catetos.</p><div class="formula"><span class="C">c²</span> = <span class="A">a²</span> + <span class="B">b²</span></div></div>
+    <div class="catbox"><div class="pet" data-s="idle"></div><div class="say catsay" id="homeSay">¡Miau! Soy Bigotes. Escribe tu nombre y elige un tema para empezar.</div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div id="whoAsk"><label for="pName" style="font-weight:800">Nombre y apellido del alumno(a):</label><div class="who"><input id="pName" maxlength="40" autocomplete="off" placeholder="Ej. Sofía Ramírez"><button class="btn btn-primary" id="saveName">Guardar</button></div><div id="nameErr" style="color:var(--bad);font-weight:700;min-height:1.3em;margin-top:4px"></div></div>
+    <div id="whoHi" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font:600 20px Fredoka,sans-serif">¡Hola, <span id="hiName"></span>! 👋</b><button class="btn btn-sec" id="chgName" style="min-height:40px;padding:6px 14px;font-size:14px">Cambiar alumno</button></div><div style="color:var(--mute);font-weight:700;margin-top:6px" id="progTxt"></div><div class="prog"><i id="progBar" style="width:0"></i></div></div>
+  </div>
+  <div class="h2row"><h2>Elige un tema</h2><span style="color:var(--mute);font-weight:700;font-size:14px">8 preguntas por tema</span></div>
+  <div class="secs" id="secs"></div>
+</section>
+
+<!-- ===== CUESTIONARIO ===== -->
+<style>
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.qtop .btn{min-height:42px;padding:6px 14px;font-size:14px}
+.qtop .tt{flex:1;min-width:0}.qtop .tt b{display:block;font:600 18px Fredoka,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qtop .tt small{color:var(--mute);font-weight:700}
+.pts{font:700 20px Fredoka,sans-serif;color:var(--gold);white-space:nowrap}
+.bar{height:10px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--pri);border-radius:8px;transition:width .4s}
+.qcard{position:relative}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tag{display:inline-block;background:var(--pri);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px}
+.minicat{width:64px;height:70px;flex:none;margin-top:-8px}
+.qtext{font:600 clamp(20px,4.6vw,25px)/1.35 Fredoka,sans-serif;margin:8px 0 12px}
+.qtext .big{font-size:1.5em}
+.qfig{max-width:360px;margin:0 auto 12px}.qfig svg{width:100%;height:auto;display:block}
+.fig text{font:800 15px Fredoka,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--field);color:var(--ink);font:600 19px Fredoka,sans-serif;cursor:pointer;padding:6px 10px}
+.opt:hover{border-color:var(--pri)}.opt.good{border-color:var(--ok);color:var(--ok);background:rgba(22,163,74,.1)}.opt.bad{border-color:var(--bad);color:var(--bad);background:rgba(225,29,72,.08)}
+.fill{display:grid;gap:10px;background:var(--field);border:2px dashed var(--line);border-radius:16px;padding:14px}
+.fl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:600 21px Fredoka,sans-serif}
+.blank{width:3.6em;text-align:center;padding:4px 6px;min-height:44px;font:700 20px Fredoka,sans-serif;border-color:var(--pri)}
+.blank.ok{border-color:var(--ok);background:rgba(22,163,74,.1);color:var(--ok)}.blank.no{border-color:var(--bad);background:rgba(225,29,72,.08);color:var(--bad)}
+select.blank{width:auto}
+.numrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:600 22px Fredoka,sans-serif}.numrow input{width:6em;text-align:center;font:700 22px Fredoka,sans-serif}
+.tapsvg{max-width:420px;margin:0 auto;display:block;width:100%;height:auto}.tapsvg .hit{cursor:pointer}
+.hint{margin-top:12px;border-left:4px solid var(--gold);background:rgba(245,158,11,.1);border-radius:10px;padding:8px 12px;font-weight:700}
+.fb{margin-top:12px;border-radius:14px;padding:12px 14px;font-weight:800;border:2px solid}
+.fb.ok{border-color:var(--ok);color:var(--ok);background:rgba(22,163,74,.08)}.fb.no{border-color:var(--bad);color:var(--bad);background:rgba(225,29,72,.06)}.fb.try{border-color:var(--gold);color:var(--gold);background:rgba(245,158,11,.08)}
+.fb .exp{color:var(--ink);font-weight:600;margin-top:6px;line-height:1.8}
+.qact{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.qact .btn{flex:1 1 150px}
+</style>
+<section id="sQuiz" hidden>
+  <div class="qtop"><button class="btn btn-sec" id="qExit">← Temas</button><div class="tt"><b id="qSec"></b><small id="qCount"></small></div><div class="pts">⭐ <span id="qPts">0</span></div></div>
+  <div class="bar"><i id="qBar" style="width:0"></i></div>
+  <div class="card qcard" id="qCard" aria-live="polite"></div>
+</section>
+
+<!-- ===== FIN DE TEMA ===== -->
+<style>
+.fin{text-align:center}.fin .pet{width:110px;height:120px;margin:0 auto}
+.fin .score{font:700 54px Fredoka,sans-serif;color:var(--pri)}.fin .stars{font-size:38px}
+.rev{text-align:left;display:grid;gap:6px;margin:16px 0}.rev div{display:flex;gap:10px;align-items:flex-start;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
+.rev b{flex:none;width:1.4em}.rev .k{color:var(--mute);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style>
+<section id="sFin" hidden><div class="card fin" id="finCard"></div></section>
+
+<!-- ===== REPASO ===== -->
+<style>
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:12px;overflow-x:auto}
+.tabs button{flex:1 0 auto;border:0;background:none;color:var(--ink);font:800 14px Nunito,sans-serif;border-radius:11px;padding:9px 12px;min-height:42px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--pri);color:#fff}
+.tip{display:flex;align-items:center;gap:10px;margin-bottom:12px}.tip .pet{width:66px;height:72px;flex:none}
+.g2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:640px){.g2{grid-template-columns:minmax(0,1fr)}}
+.tsvg{width:100%;height:auto;display:block}.tsvg text{font:700 14px Nunito,sans-serif;fill:var(--ink)}
+.info h3{font-size:24px;color:var(--pri)}
+.rbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.chip{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer;padding:6px 12px}
+.chip[aria-pressed=true]{border-color:var(--pri);background:rgba(79,70,229,.12)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.big2{font:700 clamp(28px,7vw,40px) Fredoka,sans-serif;text-align:center;margin:12px 0 4px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:12px}
+.note{border:2px solid var(--C);border-radius:16px;padding:12px 14px;background:var(--field)}.note h3{color:var(--C);font-size:17px;margin-bottom:4px}.note p{margin:4px 0}
+.demo{width:100%;height:auto;display:block;max-width:480px;margin:0 auto;touch-action:pan-y}
+.demo text{font-family:Fredoka,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.eqrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;font:700 clamp(17px,4.4vw,23px) Fredoka,sans-serif;margin:8px 0}
+.eqrow span{padding:3px 10px;border-radius:10px;border:2px solid transparent;white-space:nowrap}
+.eqA{color:var(--A);background:rgba(14,165,233,.12)}.eqB{color:var(--B);background:rgba(249,115,22,.12)}.eqC{color:var(--C);background:rgba(22,163,74,.12)}
+.eqrow span.on{border-color:currentColor;box-shadow:0 0 12px currentColor}
+.cap{min-height:3.1em;font-weight:700;text-align:center;margin:6px 0}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ctl input[type=range]{flex:1;min-width:140px;min-height:30px;padding:0;border:0;background:none;accent-color:var(--pri)}
+.steps{display:grid;gap:8px;margin-top:10px}.steps div{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:600 19px Fredoka,sans-serif;animation:fadeIn .4s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}}
+.sqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}.sqgrid div{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font:600 16px Fredoka,sans-serif;white-space:nowrap}.sqgrid b{color:var(--pri)}
+.ex2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.ex2 h3,.card>h3{font-size:20px;color:var(--pri);margin-bottom:6px}
+</style>
+<section id="sRepaso" hidden>
+  <div class="tip"><div class="pet" data-s="idle"></div><div class="say" id="learnSay">¡Miau! Aquí repasamos antes de resolver. Toca los botones.</div></div>
+  <div class="tabs" data-tabs id="lTabs"><button aria-pressed="true" data-t="lt1">Elementos</button><button aria-pressed="false" data-t="lt2">🎬 Demostración</button><button aria-pressed="false" data-t="lt3">Ejemplos</button></div>
+<div class="card" id="lt1">
+      <p style="margin:0 0 10px"><b>Teorema:</b> en todo triángulo rectángulo, <b>el cuadrado de la hipotenusa es igual a la suma de los cuadrados de los catetos</b>.</p>
+      <div class="g2">
+        <svg class="tsvg" id="elSvg" viewBox="0 0 340 250">
+          <polygon points="70,200 70,45 300,200" fill="rgba(0,242,254,.06)"/>
+          <line id="eA" x1="70" y1="200" x2="70" y2="45" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+          <line id="eB" x1="70" y1="200" x2="300" y2="200" stroke="#fb923c" stroke-width="6" stroke-linecap="round"/>
+          <line id="eC" x1="70" y1="45" x2="300" y2="200" stroke="#00e676" stroke-width="6" stroke-linecap="round"/>
+          <path id="eR" d="M70 178 H92 V200" fill="rgba(255,75,114,.15)" stroke="#ff4b72" stroke-width="3"/>
+          <text x="58" y="118" text-anchor="end" style="fill:#38bdf8">cateto</text><text x="58" y="136" text-anchor="end" style="fill:#38bdf8;font-size:20px">a</text>
+          <text x="185" y="226" text-anchor="middle" style="fill:#fb923c">cateto b</text>
+          <text x="196" y="112" text-anchor="middle" transform="rotate(34 196 112)" style="fill:#00e676">hipotenusa c</text>
+          <text x="98" y="190" style="fill:#ff4b72">90°</text>
+        </svg>
+        <div class="info" id="elInfo"></div>
+      </div>
+      <div class="rbtns" id="elBtns"><button class="chip" data-e="cat" aria-pressed="false">Catetos</button><button class="chip" data-e="hip" aria-pressed="false">Hipotenusa</button><button class="chip" data-e="rec" aria-pressed="false">Ángulo recto</button></div>
+      <div class="big2">c² = <span style="color:#38bdf8">a²</span> + <span style="color:#fb923c">b²</span></div>
+      <p style="text-align:center;color:var(--mute);margin:0;font-weight:700">c = hipotenusa · a y b = catetos</p>
+      <div class="notes">
+        <div class="note"><h3>Hipotenusa</h3><p>Es el <b>lado mayor</b> y está <b>opuesto</b> (frente) al ángulo recto.</p></div>
+        <div class="note"><h3>Catetos</h3><p>Son los <b>dos lados que forman el ángulo recto</b> (90°).</p></div>
+        <div class="note"><h3>Recuerda</h3><p>Si buscas la <b>hipotenusa</b>, sumas los cuadrados y luego extraes la raíz cuadrada.</p><p>Si buscas un <b>cateto</b>, restas al cuadrado de la hipotenusa el cuadrado del otro cateto.</p></div>
+      </div>
+      </div>
+<div class="card" id="lt2" hidden>
+      <h3>Demostración con áreas: c² = a² + b²</h3>
+      <p style="margin:0 0 10px;color:var(--mute)">Sobre cada lado construimos un cuadrado. Cada cuadradito mide 1 unidad cuadrada (u²). Mira cómo los cuadraditos de los catetos llenan justo el cuadrado de la hipotenusa.</p>
+      <div class="chips" id="demoTri"><button class="chip" aria-pressed="true" data-v="3,4,5">a = 3, b = 4, c = 5</button><button class="chip" aria-pressed="false" data-v="6,8,10">6 · 8 · 10</button><button class="chip" aria-pressed="false" data-v="5,12,13">5 · 12 · 13</button><button class="chip" aria-pressed="false" data-v="8,15,17">8 · 15 · 17</button></div>
+      <svg class="demo" id="demo" viewBox="0 0 400 400"></svg>
+      <div class="cap" id="demoCap"></div>
+      <div class="eqrow"><span class="eqC" id="dC">c² = ?</span>=<span class="eqA" id="dA">a² = ?</span>+<span class="eqB" id="dB">b² = ?</span></div>
+      <div class="ctl"><button class="btn btn-primary" id="demoPlay">▶ Reproducir</button><button class="btn btn-sec" id="demoReset">↺ Reiniciar</button><input type="range" id="demoScrub" min="0" max="17" step="0.05" value="0" aria-label="Avanzar o retroceder la animación"></div>
+    </div>
+    <div class="card" id="lt3" hidden>
+      <div class="ex2">
+        <div><h3>1) Hallar la hipotenusa</h3><div class="qfig" id="ex1f"></div><div class="steps"><div>x² = 3² + 4²</div><div>x² = 9 + 16 = 25</div><div>x = √25 = <b style="color:var(--gr)">5 cm</b></div></div></div>
+        <div><h3>2) Hallar un cateto</h3><div class="qfig" id="ex2f"></div><div class="steps"><div>x² = 13² − 5²</div><div>x² = 169 − 25 = 144</div><div>x = √144 = <b style="color:var(--gr)">12 cm</b></div></div></div>
+      </div>
+      <h3 style="margin-top:22px">Ejemplo guiado paso a paso</h3>
+      <div class="ex2"><div class="qfig" id="gFig"></div><div><p id="gTxt" style="font-weight:800;margin:0"></p><div class="steps" id="gSteps"></div><div class="ctl" style="margin-top:12px"><button class="btn btn-primary" id="gNext">Siguiente paso →</button><button class="btn btn-sec" id="gNew">Otro ejemplo</button></div></div></div>
+      <h3 style="margin-top:22px">Tabla de cuadrados</h3>
+      <p style="color:var(--mute);margin:0 0 8px">Para sacar la raíz cuadrada, busca el resultado en la tabla: √144 = 12 porque 12² = 144.</p>
+      <div class="sqgrid" id="sqGrid"></div>
+    </div>
+
+</section>
+
+<!-- ===== FICHA ===== -->
+<style>
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.fgroup{font:600 20px Fredoka,sans-serif;margin:18px 0 8px;color:var(--pri)}
+.fx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:14px;align-items:center;margin-bottom:12px}
+@media(max-width:640px){.fx{grid-template-columns:minmax(0,1fr)}}
+.fx .num{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--pri);color:#fff;font:700 17px Fredoka,sans-serif;margin-right:8px;flex:none}
+.fx p{font-size:18px;font-weight:700;margin:0 0 10px;display:flex;align-items:flex-start}
+.fx .numrow input{width:5em}
+.fx .done{color:var(--ok);font-weight:800}
+.sol{margin-top:8px}
+</style>
+<section id="sFicha" hidden>
+  <div class="card" style="margin-bottom:14px"><div class="fhead"><div><h2 style="font-size:26px">Ficha de práctica</h2><p style="margin:4px 0 0;color:var(--mute)">Resuelve en tu cuaderno, escribe tu respuesta y compruébala. Si te equivocas, mira la solución paso a paso.</p></div><div class="pts" id="fichaCount"></div></div></div>
+  <div id="fichaList"></div>
+</section>
+
+<!-- ===== RESULTADOS ===== -->
+<style>
+.rtab{width:100%;border-collapse:collapse;font-size:16px}.rtab th{text-align:left;color:var(--mute);font-size:14px;padding:8px;border-bottom:2px solid var(--line)}.rtab td{padding:10px 8px;border-bottom:1px solid var(--line)}.rtab td.r{text-align:right;font-weight:800;white-space:nowrap}
+.copybox{width:100%;min-height:180px;font:600 14px ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink);padding:10px;margin-top:10px}
+</style>
+<section id="sRes" hidden>
+  <div class="card"><h2 style="font-size:26px">Mis resultados</h2><p style="color:var(--mute);margin:4px 0 12px" id="resWho"></p>
+    <div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Tema</th><th>Estrellas</th><th style="text-align:right">Mejor puntaje</th></tr></thead><tbody id="resBody"></tbody></table></div>
+    <p style="font-weight:800;margin:14px 0 4px" id="resTotal"></p>
+    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn btn-primary" id="copyRes">📋 Copiar resultados para el profesor</button><button class="btn btn-sec" id="resetRes">Borrar mi progreso</button></div>
+    <div id="copyWrap" hidden><p style="color:var(--mute);margin:10px 0 0">Selecciona el texto y cópialo:</p><textarea class="copybox" id="copyTxt" readonly></textarea></div>
+  </div>
+</section>
+</main>
+<div class="sig">✨ Diseñado por: <span>Prof. Jhon Dewis</span></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),rf=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=h=>String(h).replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- sonido y tema ---------- */
+let muted=store.get('pq-mute')==='1',AC=null;
+function tone(type,f1,f2,dur,g,delay=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+delay,o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2!==f1)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+const SFX={click(){tone('sine',600,820,.06,.07)},ok(){tone('triangle',660,660,.1,.12);tone('triangle',880,990,.16,.12,.09)},bad(){tone('sawtooth',260,150,.25,.07)},win(){[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,.18,.12,i*.1))},hint(){tone('sine',880,660,.15,.06)}};
+function paintSnd(){$('#sndBtn').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'}</svg>`;$('#sndBtn').setAttribute('aria-pressed',String(!muted))}
+$('#sndBtn').addEventListener('click',()=>{muted=!muted;store.set('pq-mute',muted?'1':'0');paintSnd();SFX.click()});paintSnd();
+function paintMode(){const n=document.body.classList.contains('night');$('#modeBtn').innerHTML=n?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';$('#modeBtn').setAttribute('aria-label',n?'Modo día':'Modo noche')}
+if(store.get('pq-night')==='1')document.body.classList.add('night');
+$('#modeBtn').addEventListener('click',()=>{const n=document.body.classList.toggle('night');store.set('pq-night',n?'1':'0');paintMode();SFX.click()});paintMode();
+
+/* ---------- mascota: gato ---------- */
+const PET=`<svg viewBox="0 0 120 134"><g class="c-tail"><path d="M86 122 C108 120 114 100 107 84 C103 75 95 77 98 85" stroke="#e8893a" stroke-width="9" fill="none" stroke-linecap="round"/></g>
+<ellipse cx="60" cy="110" rx="28" ry="22" fill="url(#chG)"/><ellipse cx="60" cy="114" rx="15" ry="14" fill="#fff4e6"/><ellipse cx="46" cy="129" rx="9" ry="5" fill="#f59e42"/><ellipse cx="74" cy="129" rx="9" ry="5" fill="#f59e42"/>
+<g class="c-head">
+<g class="ear ear-l"><path d="M33 54 L37 24 L57 41 Z" fill="#f59e42"/><path d="M38 47 L40 32 L50 42 Z" fill="#ffb3c7"/></g>
+<g class="ear ear-r"><path d="M87 54 L83 24 L63 41 Z" fill="#f59e42"/><path d="M82 47 L80 32 L70 42 Z" fill="#ffb3c7"/></g>
+<ellipse cx="60" cy="63" rx="29" ry="25" fill="url(#chG)"/>
+<path d="M52 39 q2 6 0 10 M60 38 v11 M68 39 q-2 6 0 10" stroke="#c2621a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<path d="M32 62 h6 M31 67 h6 M88 62 h-6 M89 67 h-6" stroke="#c2621a" stroke-width="2.4" stroke-linecap="round"/>
+<ellipse cx="53" cy="75" rx="8" ry="6" fill="#fff4e6"/><ellipse cx="67" cy="75" rx="8" ry="6" fill="#fff4e6"/>
+<circle cx="39" cy="71" r="4.5" fill="#ff6f91" opacity=".4"/><circle cx="81" cy="71" r="4.5" fill="#ff6f91" opacity=".4"/>
+<path d="M57 70 h6 l-3 4z" fill="#ff7aa2"/>
+<path d="M44 73 H27 M44 77 L28 82 M76 73 H93 M76 77 L92 82" stroke="#7c4a1e" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
+<g class="ex x-idle"><g class="eyes"><ellipse cx="49" cy="60" rx="5.5" ry="6.5" fill="#22c55e"/><ellipse cx="71" cy="60" rx="5.5" ry="6.5" fill="#22c55e"/><ellipse cx="49" cy="60" rx="1.9" ry="5" fill="#0f2417"/><ellipse cx="71" cy="60" rx="1.9" ry="5" fill="#0f2417"/><circle cx="50.8" cy="57.5" r="1.4" fill="#fff"/><circle cx="72.8" cy="57.5" r="1.4" fill="#fff"/></g><path d="M54 77 q3 3 6 0 q3 3 6 0" stroke="#7c4a1e" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+<g class="ex x-happy"><path d="M43 61 Q49 53 55 61 M65 61 Q71 53 77 61" stroke="#3b2412" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M53 76 Q60 89 67 76 Z" fill="#7a2e2e"/><path d="M56 82 Q60 86 64 82 Z" fill="#ff7aa2"/><path d="M12 30 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3z" fill="#fbbf24"/><path d="M100 22 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z" fill="#fbbf24"/></g>
+<g class="ex x-sad"><ellipse cx="49" cy="61" rx="5.5" ry="6" fill="#22c55e"/><ellipse cx="71" cy="61" rx="5.5" ry="6" fill="#22c55e"/><circle cx="49" cy="63" r="2.4" fill="#0f2417"/><circle cx="71" cy="63" r="2.4" fill="#0f2417"/><path d="M42 57 h14 M64 57 h14" stroke="#c2621a" stroke-width="4" stroke-linecap="round"/><path d="M40 51 L54 54 M80 51 L66 54" stroke="#7c4a1e" stroke-width="2.4" stroke-linecap="round"/><path d="M54 81 Q60 76 66 81" stroke="#7c4a1e" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="tear" d="M44 67 q-3.5 6 0 8 q3.5 -2 0 -8z" fill="#38bdf8"/></g>
+<g class="ex x-scared"><circle cx="49" cy="59" r="8" fill="#fff"/><circle cx="71" cy="59" r="8" fill="#fff"/><circle cx="49" cy="59" r="2.2" fill="#0f2417"/><circle cx="71" cy="59" r="2.2" fill="#0f2417"/><ellipse cx="60" cy="79" rx="4" ry="5.5" fill="#7a2e2e"/><path d="M86 42 q-4 6 0 9 q4 -3 0 -9z" fill="#7dd3fc"/></g>
+</g></svg>`;
+function mountPets(){$$('.pet').forEach(p=>{if(!p.firstChild)p.innerHTML=PET})}mountPets();
+let petT=null;function pet(s,msg,ms=1900){$$('.pet').forEach(p=>p.dataset.s=s);if(msg)$$('.catsay').forEach(b=>b.textContent=msg);clearTimeout(petT);petT=setTimeout(()=>$$('.pet').forEach(p=>p.dataset.s='idle'),ms)}
+
+/* ================= DATOS DE PITÁGORAS ================= */
+const E=[[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17]];
+const HD=[[12,16,20],[7,24,25],[15,20,25],[10,24,26],[18,24,30],[20,21,29],[12,35,37]];
+const triOf=S=>{let[a,b,c]=pick(S);if(Math.random()<.5)[a,b]=[b,a];return[a,b,c]};
+function mk(ans,pool,prio=[]){ans=String(ans);const s=new Set([ans]);for(const x of prio.map(String))if(s.size<4&&x!==ans)s.add(x);for(const x of shuffle(pool.map(String)))if(s.size<4&&x!==ans)s.add(x);let k=3;while(s.size<4){s.add(String(+ans+k));k+=2}return shuffle([...s])}
+const nums=(ans,l)=>l.filter(x=>Number.isInteger(x)&&x>0&&x!==ans);
+
+/* figuras: a = vertical, b = horizontal, c = diagonal */
+function fig(type,o){const{a,b,c,x,u='cm'}=o,s=Math.min(200/b,135/a),Ox=92,Oy=188,Ty=Oy-a*s,Rx=Ox+b*s;
+  const L=k=>x===k?'x':`${({a,b,c})[k]} ${u}`,C=k=>x===k?'var(--red)':'var(--ink)';
+  const mx=(Ox+Rx)/2,my=(Ty+Oy)/2,ra=`<path d="M${Ox} ${Oy-13} H${Ox+13} V${Oy}" fill="none" stroke="#ff4b72" stroke-width="2"/>`;
+  let d='',vs='#38bdf8',hs='#fb923c',dsk='#00e676',vdash='',hdash='',dw=5;
+  const ground=`<line x1="${Ox-30}" y1="${Oy}" x2="${Rx+30}" y2="${Oy}" stroke="#64748b" stroke-width="3"/>`;
+  if(type==='ladder'){const dx=Rx-Ox,dy=Oy-Ty,len=Math.hypot(dx,dy),nx=dy/len*5,ny=dx/len*5;let r='';for(let t=.08;t<1;t+=.1){const px=Rx-dx*t,py=Oy-dy*t;r+=`<line x1="${px-nx}" y1="${py-ny}" x2="${px+nx}" y2="${py+ny}" stroke="#b45309" stroke-width="2.5"/>`}
+    d=`<rect x="${Ox-16}" y="${Ty-24}" width="16" height="${Oy-Ty+24}" fill="#9a3412" opacity=".75"/>${ground}<line x1="${Rx-nx}" y1="${Oy-ny}" x2="${Ox-nx}" y2="${Ty-ny}" stroke="#d97706" stroke-width="3"/><line x1="${Rx+nx}" y1="${Oy+ny}" x2="${Ox+nx}" y2="${Ty+ny}" stroke="#d97706" stroke-width="3"/>${r}`;dsk='none';vdash='6 5';hdash='6 5';dw=3}
+  else if(type==='pole'){d=`${ground}<line x1="${Ox}" y1="${Oy}" x2="${Ox}" y2="${Ty-14}" stroke="#94a3b8" stroke-width="9"/><circle cx="${Ox+10}" cy="${Ty-14}" r="7" fill="#ffea00"/><line x1="${Ox}" y1="${Ty-14}" x2="${Ox+10}" y2="${Ty-14}" stroke="#94a3b8" stroke-width="4"/>`;vs='none';dsk='#475569';hdash='6 5';dw=3}
+  else if(type==='kite'){d=`${ground}<path d="M${Ox} ${Ty-14} l10 14 l-10 16 l-10 -16z" fill="#f472b6" stroke="#be185d" stroke-width="2"/><path d="M${Ox} ${Ty+16} q-8 10 4 18 q-10 6 0 14" stroke="#be185d" fill="none"/><circle cx="${Rx+8}" cy="${Oy-30}" r="7" fill="#fbbf24"/><line x1="${Rx+8}" y1="${Oy-23}" x2="${Rx+8}" y2="${Oy-6}" stroke="#fbbf24" stroke-width="4"/>`;vdash='6 5';hdash='6 5';dw=2}
+  else if(type==='rect'){d=`<rect x="${Ox}" y="${Ty}" width="${Rx-Ox}" height="${Oy-Ty}" fill="rgba(0,242,254,.07)" stroke="var(--mute)" stroke-width="3"/><path d="M${Rx-13} ${Ty} V${Ty+13} H${Rx}" fill="none" stroke="#ff4b72" stroke-width="2"/>`}
+  else d=`<polygon points="${Ox},${Oy} ${Ox},${Ty} ${Rx},${Oy}" fill="rgba(0,242,254,.07)"/>`;
+  return`<svg class="fig" viewBox="0 0 340 228" role="img" aria-label="Figura del problema">${d}
+  <line x1="${Ox}" y1="${Oy}" x2="${Ox}" y2="${Ty}" stroke="${vs}" stroke-width="5" stroke-linecap="round" ${vdash?`stroke-dasharray="${vdash}"`:''}/>
+  <line x1="${Ox}" y1="${Oy}" x2="${Rx}" y2="${Oy}" stroke="${hs}" stroke-width="5" stroke-linecap="round" ${hdash?`stroke-dasharray="${hdash}"`:''}/>
+  ${dsk!=='none'?`<line x1="${Ox}" y1="${Ty}" x2="${Rx}" y2="${Oy}" stroke="${dsk}" stroke-width="${dw}" stroke-linecap="round"/>`:''}${ra}
+  <text x="${Ox-(type==='ladder'?24:12)}" y="${my+5}" text-anchor="end" style="fill:${C('a')}">${L('a')}</text>
+  <text x="${mx}" y="${Oy+22}" text-anchor="middle" style="fill:${C('b')}">${L('b')}</text>
+  <text x="${mx+16}" y="${my-8}" style="fill:${C('c')}">${L('c')}</text></svg>`}
+
+const SCN=[
+ {t:'ladder',u:'m',x:'a',long:(a,b,c)=>`Una escalera de ${c} m está apoyada en una pared. Si la base está a ${b} m de la pared, ¿a qué altura llega?`,short:(a,b,c)=>`Escalera de ${c} m, base a ${b} m de la pared.<br>¿Altura?`},
+ {t:'pole',u:'m',x:'a',long:(a,b,c)=>`Un cable de ${c} m sujeta un poste. Si el cable está fijado al suelo a ${b} m del poste, ¿cuál es la altura del poste?`,short:(a,b,c)=>`Cable de ${c} m fijado a ${b} m del poste.<br>¿Altura?`},
+ {t:'kite',u:'m',x:'a',long:(a,b,c)=>`Una niña eleva una cometa con un hilo de ${c} m. La cometa está justo encima de un punto que está a ${b} m de ella. ¿A qué altura vuela la cometa?`,short:(a,b,c)=>`Cometa con hilo de ${c} m, a ${b} m de distancia.<br>¿Altura?`},
+ {t:'rect',u:'cm',x:'c',long:(a,b,c)=>`Un rectángulo mide ${b} cm de largo y ${a} cm de ancho. ¿Cuánto mide su diagonal?`,short:(a,b,c)=>`Rectángulo de ${b} cm × ${a} cm.<br>¿Diagonal?`},
+ {t:'rect',u:'cm',x:'c',long:(a,b,c)=>`La pantalla de un televisor mide ${b} cm de ancho y ${a} cm de alto. ¿Cuánto mide su diagonal?`,short:(a,b,c)=>`Televisor de ${b} cm × ${a} cm.<br>¿Diagonal?`},
+ {t:'tri',u:'m',x:'b',long:(a,b,c)=>`Una rampa mide ${c} m de largo y sube ${a} m de altura. ¿Cuánto mide su base?`,short:(a,b,c)=>`Rampa de ${c} m que sube ${a} m.<br>¿Base?`}];
+
+
+/* ---------- navegación ---------- */
+const SCREENS=['sInicio','sQuiz','sFin','sRepaso','sFicha','sRes'];
+function show(id){SCREENS.forEach(s=>$('#'+s).hidden=s!==id);$$('nav [data-nav]').forEach(b=>b.dataset.nav===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo({top:0});if(id!=='sRepaso'&&typeof demoPlay==='function')demoPlay(false);if(id==='sRes')renderRes();if(id==='sInicio')renderHome()}
+$$('nav [data-nav]').forEach(b=>b.addEventListener('click',()=>{if(!$('#sQuiz').hidden&&Q.i>0&&Q.i<Q.list.length&&!confirmLeave())return;SFX.click();show(b.dataset.nav)}));
+function confirmLeave(){toast('Tu avance de este tema no se guardará hasta terminarlo.');return true}
+$$('[data-tabs]').forEach(t=>t.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;SFX.click();t.querySelectorAll('button').forEach(x=>{x.setAttribute('aria-pressed',String(x===b));$('#'+x.dataset.t).hidden=x!==b})}));
+
+/* ---------- Aprende: elementos ---------- */
+const EL={cat:{ids:['#eA','#eB'],t:'Catetos (a y b)',d:'Son los <b>dos lados que forman el ángulo recto</b> (90°). En el dibujo: el cateto a (celeste) y el cateto b (naranja).'},hip:{ids:['#eC'],t:'Hipotenusa (c)',d:'Es el <b>lado mayor</b> y está <b>opuesto</b> (frente) al ángulo recto. En el dibujo es el lado verde.'},rec:{ids:['#eR'],t:'Ángulo recto',d:'Mide <b>90°</b> y se marca con un cuadradito. Solo los triángulos que tienen un ángulo recto cumplen el teorema de Pitágoras.'}};
+function showEl(k){const e=EL[k];['#eA','#eB','#eC','#eR'].forEach(id=>{const on=e.ids.includes(id),el=$(id);el.style.opacity=on?1:.25;el.setAttribute('stroke-width',id==='#eR'?(on?5:3):(on?10:6));el.style.filter=on?'drop-shadow(0 0 6px currentColor)':''});
+  $$('#elBtns .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.e===k)));$('#elInfo').innerHTML=`<h3>${e.t}</h3><p style="font-size:17px">${e.d}</p>`;
+  $('#learnSay').innerHTML={cat:'¡Miau! Los catetos son los lados “pegaditos” al ángulo recto.',hip:'La hipotenusa es la más larga. ¡Siempre está frente al cuadradito!',rec:'El ángulo recto es como la esquina de un cuaderno: 90°.'}[k]}
+$('#elBtns').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b){SFX.click();showEl(b.dataset.e)}});showEl('hip');
+
+/* ---------- Aprende: demostración animada ---------- */
+const DM={tri:[3,4,5],t:0,play:false,last:0,T:17,tiles:[],els:{}};
+const PH=[0,1,3.5,6,7,11,15];
+function demoSetup(){const[a,b,c]=DM.tri,P0=[0,0],P1=[c,0],R=[b*b/c,-a*b/c],G0=[(c+b*b/c)/3,-a*b/c/3];
+  const sq=(U,V,L)=>{const e=[(V[0]-U[0])/L,(V[1]-U[1])/L];let n=[-e[1],e[0]];if(n[0]*(G0[0]-U[0])+n[1]*(G0[1]-U[1])>0)n=[-n[0],-n[1]];return{U,e,n,L,cn:[U,V,[V[0]+n[0]*L,V[1]+n[1]*L],[U[0]+n[0]*L,U[1]+n[1]*L]],ang:Math.atan2(e[1],e[0])*180/Math.PI}};
+  const SA=sq(R,P1,a),SB=sq(P0,R,b),SC=sq(P1,P0,c),all=[...SA.cn,...SB.cn,...SC.cn],xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+  const mnx=Math.min(...xs),mny=Math.min(...ys),w=Math.max(...xs)-mnx,h=Math.max(...ys)-mny,s=Math.min(372/w,372/h),ox=(400-w*s)/2,oy=(400-h*s)/2,f=p=>[(p[0]-mnx)*s+ox,(p[1]-mny)*s+oy];
+  const cell=(S,i,j)=>f([S.U[0]+S.e[0]*(i+.5)+S.n[0]*(j+.5),S.U[1]+S.e[1]*(i+.5)+S.n[1]*(j+.5)]);
+  const poly=S=>S.cn.map(p=>f(p).map(v=>v.toFixed(1)).join(',')).join(' '),ctr=S=>f([(S.cn[0][0]+S.cn[2][0])/2,(S.cn[0][1]+S.cn[2][1])/2]);
+  DM.tiles=[];let k=0;for(let j=0;j<a;j++)for(let i=0;i<a;i++,k++)DM.tiles.push({g:'A',k,from:cell(SA,i,j),fa:SA.ang,to:cell(SC,k%c,Math.floor(k/c)),ta:SC.ang});
+  let m=0;for(let j=0;j<b;j++)for(let i=0;i<b;i++,m++){const kk=a*a+m;DM.tiles.push({g:'B',k:m,from:cell(SB,i,j),fa:SB.ang,to:cell(SC,kk%c,Math.floor(kk/c)),ta:SC.ang})}
+  const z=s*.88,fsz=S=>Math.max(11,Math.min(24,S.L*s*.2));
+  const [pa,pb,pr,pc]=[f(P1),f(P0),f(R),null];const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],gc=f(G0),inward=(p)=>[p[0]+(gc[0]-p[0])*.28,p[1]+(gc[1]-p[1])*.28];
+  const la=inward(mid(f(R),f(P1))),lb=inward(mid(f(P0),f(R))),lc=inward(mid(f(P0),f(P1)));
+  const eR=[SA.e,SB.e];const rq=f(R),u1=[-SB.e[0]*s*.45,-SB.e[1]*s*.45],u2=[SA.e[0]*s*.45,SA.e[1]*s*.45];
+  const ca=ctr(SA),cb=ctr(SB),cc=ctr(SC);
+  $('#demo').innerHTML=`<polygon id="dSA" points="${poly(SA)}" fill="rgba(56,189,248,.08)" stroke="#38bdf8" stroke-width="3"/><polygon id="dSB" points="${poly(SB)}" fill="rgba(251,146,60,.08)" stroke="#fb923c" stroke-width="3"/><polygon id="dSC" points="${poly(SC)}" fill="rgba(0,230,118,.06)" stroke="#00e676" stroke-width="3" stroke-dasharray="7 5"/>
+  <polygon points="${[f(P0),f(P1),f(R)].map(p=>p.join(',')).join(' ')}" fill="var(--field)" stroke="var(--ink)" stroke-width="3"/>
+  <path d="M${rq[0]+u1[0]} ${rq[1]+u1[1]} L${rq[0]+u1[0]+u2[0]} ${rq[1]+u1[1]+u2[1]} L${rq[0]+u2[0]} ${rq[1]+u2[1]}" fill="none" stroke="#ff4b72" stroke-width="2"/>
+  <g id="dTiles">${DM.tiles.map((t,i)=>`<rect id="dt${i}" x="${-z/2}" y="${-z/2}" width="${z}" height="${z}" rx="${Math.min(3,z*.15)}" fill="${t.g==='A'?'#38bdf8':'#fb923c'}" stroke="rgba(0,0,0,.25)" stroke-width="1" opacity="0"/>`).join('')}</g>
+  <text x="${la[0]}" y="${la[1]+5}" text-anchor="middle" style="fill:#38bdf8;font-size:17px">a=${a}</text><text x="${lb[0]}" y="${lb[1]+5}" text-anchor="middle" style="fill:#fb923c;font-size:17px">b=${b}</text><text x="${lc[0]}" y="${lc[1]+5}" text-anchor="middle" style="fill:#00e676;font-size:17px">c=${c}</text>
+  <text id="dLA" x="${ca[0]}" y="${ca[1]+5}" text-anchor="middle" style="fill:#38bdf8;font-size:${fsz(SA)}px">a² = ${a*a}</text><text id="dLB" x="${cb[0]}" y="${cb[1]+5}" text-anchor="middle" style="fill:#fb923c;font-size:${fsz(SB)}px">b² = ${b*b}</text><text id="dLC" x="${cc[0]}" y="${cc[1]+5}" text-anchor="middle" style="fill:#00e676;font-size:${fsz(SC)}px">c² = ?</text>`;
+  DM.els={tiles:DM.tiles.map((t,i)=>$('#dt'+i)),SA:$('#dSA'),SB:$('#dSB'),SC:$('#dSC'),LA:$('#dLA'),LB:$('#dLB'),LC:$('#dLC')};demoDraw()}
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,cl=v=>Math.max(0,Math.min(1,v));
+function demoDraw(){const t=DM.t,[a,b,c]=DM.tri,NA=a*a,NB=b*b;let arrA=0,arrB=0;
+  DM.tiles.forEach((tl,i)=>{const N=tl.g==='A'?NA:NB,pop=(tl.g==='A'?1:3.5)+tl.k/N*2,fly=(tl.g==='A'?7:11)+tl.k/N*3,el=DM.els.tiles[i];
+    if(t<pop){el.setAttribute('opacity',0);return}const sc=Math.min(1,(t-pop)/.3),p=ease(cl((t-fly)/.9));if(p>=1)tl.g==='A'?arrA++:arrB++;
+    const x=tl.from[0]+(tl.to[0]-tl.from[0])*p,y=tl.from[1]+(tl.to[1]-tl.from[1])*p-Math.sin(p*Math.PI)*28,d=((tl.ta-tl.fa+540)%360)-180,an=tl.fa+d*p;
+    el.setAttribute('opacity',1);el.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${an.toFixed(1)}) scale(${sc.toFixed(2)})`)});
+  const E2=DM.els;E2.SA.style.opacity=t>=1?1:.15;E2.SB.style.opacity=t>=3.5?1:.15;E2.SC.style.opacity=t>=6?1:.15;
+  E2.LA.style.opacity=t>=1?1:0;E2.LB.style.opacity=t>=3.5?1:0;E2.LC.style.opacity=t>=6?1:0;
+  const cnt=arrA+arrB;E2.LC.textContent=t<7?'c² = ?':`c² = ${cnt}`+(cnt===c*c?' u²':'');
+  const ph=PH.reduce((acc,v,i)=>t>=v?i:acc,0);
+  const cap=[`Este es un triángulo rectángulo: catetos a = ${a} y b = ${b}, hipotenusa c = ${c}.`,`Sobre el cateto a construimos un cuadrado. Su área es a² = ${a} × ${a} = ${NA} cuadraditos.`,`Sobre el cateto b construimos otro cuadrado: b² = ${b} × ${b} = ${NB} cuadraditos.`,`Sobre la hipotenusa c construimos un cuadrado. ¿Cuántos cuadraditos caben? c² = ${c} × ${c} = ${c*c}.`,`Movemos los ${NA} cuadraditos celestes de a² al cuadrado de la hipotenusa…`,`…y ahora los ${NB} cuadraditos naranjas de b². ¡Llenan exactamente el cuadrado grande!`,`¡Comprobado! ${NA} + ${NB} = ${c*c}, es decir: c² = a² + b².`][ph];
+  $('#demoCap').textContent=cap;
+  $('#dA').textContent=t>=1?`a² = ${NA}`:'a² = ?';$('#dB').textContent=t>=3.5?`b² = ${NB}`:'b² = ?';$('#dC').textContent=t>=15?`c² = ${c*c}`:t>=7?`c² = ${cnt}…`:'c² = ?';
+  $('#dA').classList.toggle('on',ph===1||ph===4);$('#dB').classList.toggle('on',ph===2||ph===5);$('#dC').classList.toggle('on',ph===3||ph===6);
+  $('#demoScrub').value=t;if(ph!==DM.ph){if(DM.play&&DM.ph!==undefined)tone('triangle',[440,494,523,587,659,698,784][ph],[440,494,523,587,659,698,784][ph],.15,.08);DM.ph=ph}}
+function demoTick(ts){if(!DM.play)return;const dt=Math.min(.05,(ts-DM.last)/1000);DM.last=ts;DM.t=Math.min(DM.T,DM.t+dt);demoDraw();
+  if(DM.t>=DM.T){DM.play=false;paintPlay();pet('happy');$('#learnSay').textContent='¡Miau! El área del cuadrado de la hipotenusa es la suma de las áreas de los otros dos.';SFX.win()}else requestAnimationFrame(demoTick)}
+function paintPlay(){$('#demoPlay').textContent=DM.play?'⏸ Pausa':DM.t>=DM.T?'▶ Ver otra vez':'▶ Reproducir'}
+function demoPlay(on){DM.play=on;if(on){if(DM.t>=DM.T)DM.t=0;DM.last=performance.now();requestAnimationFrame(demoTick)}paintPlay()}
+$('#demoPlay').addEventListener('click',()=>demoPlay(!DM.play));
+$('#demoReset').addEventListener('click',()=>{DM.t=0;DM.ph=undefined;demoDraw();demoPlay(true)});
+$('#demoScrub').addEventListener('input',e=>{DM.play=false;paintPlay();DM.t=+e.target.value;demoDraw()});
+$('#demoTri').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;SFX.click();$$('#demoTri .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));DM.tri=b.dataset.v.split(',').map(Number);DM.t=0;DM.ph=undefined;demoSetup();demoPlay(true)});
+demoSetup();
+const lTabs=$('#lTabs');lTabs.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='lt2'){DM.t=0;DM.ph=undefined;demoDraw();setTimeout(()=>demoPlay(true),300);$('#learnSay').textContent='¡Mira la animación! Cada cuadradito es 1 u².'}else demoPlay(false);if(b.dataset.t==='lt3')$('#learnSay').textContent='Resuelve conmigo paso a paso. ¡Miau!'});
+
+/* ---------- Aprende: ejemplos ---------- */
+$('#ex1f').innerHTML=fig('tri',{a:3,b:4,c:5,x:'c'});$('#ex2f').innerHTML=fig('tri',{a:5,b:12,c:13,x:'b'});
+$('#sqGrid').innerHTML=Array.from({length:25},(_,i)=>`<div>${i+1}² = <b>${(i+1)**2}</b></div>`).join('');
+let GX=null;
+function gNew(){const[a,b,c]=triOf(E),x=pick(['a','b','c']);let st;
+  if(x==='c')st=['Buscamos la <b style="color:var(--gr)">hipotenusa</b>: sumamos los cuadrados de los catetos.',`x² = ${a}² + ${b}²`,`x² = ${a*a} + ${b*b} = ${c*c}`,`x = √${c*c} = <b style="color:var(--gr)">${c} cm</b>`];
+  else{const k=x==='a'?b:a,v=x==='a'?a:b;st=['Buscamos un <b style="color:var(--cy)">cateto</b>: al cuadrado de la hipotenusa le restamos el cuadrado del otro cateto.',`x² = ${c}² − ${k}²`,`x² = ${c*c} − ${k*k} = ${v*v}`,`x = √${v*v} = <b style="color:var(--gr)">${v} cm</b>`]}
+  GX={st,i:0};$('#gFig').innerHTML=fig('tri',{a,b,c,x});$('#gTxt').textContent='Calcula x en el triángulo rectángulo. Pulsa “Siguiente paso”.';$('#gSteps').innerHTML='';$('#gNext').disabled=false;$('#gNext').style.opacity=1}
+$('#gNext').addEventListener('click',()=>{if(!GX||GX.i>=GX.st.length)return;$('#gSteps').insertAdjacentHTML('beforeend',`<div>${GX.st[GX.i++]}</div>`);tone('triangle',520+GX.i*80,520+GX.i*80,.12,.08);if(GX.i>=GX.st.length){$('#gNext').disabled=true;$('#gNext').style.opacity=.5;pet('happy');$('#learnSay').textContent='¡Excelente! Así se resuelve.'}});
+$('#gNew').addEventListener('click',()=>{SFX.click();gNew()});gNew();
+
+
+
+/* ================= PREGUNTAS ================= */
+const B=v=>({b:v});
+const hypExp=(a,b,c,u)=>`x² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}<br>x = √${c*c} = <b>${c} ${u}</b>`;
+const legExp=(c,k,v,u)=>`x² = ${c}² − ${k}² = ${c*c} − ${k*k} = ${v*v}<br>x = √${v*v} = <b>${v} ${u}</b>`;
+const H_HYP='Para hallar la hipotenusa: eleva al cuadrado cada cateto, súmalos y saca la raíz cuadrada.';
+const H_LEG='Para hallar un cateto: al cuadrado de la hipotenusa réstale el cuadrado del otro cateto y saca la raíz.';
+const hypLines=(a,b,c,u)=>[[`x² = ${a}² + ${b}²`],['x² = ',B(a*a),' + ',B(b*b),' = ',B(c*c)],['x = √',B(c*c),' = ',B(c),' '+u]];
+const legLines=(c,k,v,u)=>[[`x² = ${c}² − ${k}²`],['x² = ',B(c*c),' − ',B(k*k),' = ',B(v*v)],['x = √',B(v*v),' = ',B(v),' '+u]];
+const setFor=i=>i>=5?HD:E,U=()=>pick(['cm','m']);
+
+function tapSVG(){const L1=rnd(120,190),L2=rnd(80,150),th=rf(0,6.283),cs=Math.cos(th),sn=Math.sin(th);
+  const raw=[[0,0],[L1,0],[0,-L2]].map(([x,y])=>[x*cs-y*sn,x*sn+y*cs]),xs=raw.map(p=>p[0]),ys=raw.map(p=>p[1]),sc=Math.min(1,280/(Math.max(...xs)-Math.min(...xs)),200/(Math.max(...ys)-Math.min(...ys))),mx=(Math.max(...xs)+Math.min(...xs))/2,my=(Math.max(...ys)+Math.min(...ys))/2,P=raw.map(([x,y])=>[(x-mx)*sc+160,(y-my)*sc+120]);
+  const d1=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]),d2=Math.hypot(P[2][0]-P[0][0],P[2][1]-P[0][1]),u1=[(P[1][0]-P[0][0])/d1*14,(P[1][1]-P[0][1])/d1*14],u2=[(P[2][0]-P[0][0])/d2*14,(P[2][1]-P[0][1])/d2*14];
+  const side=(p,q,s)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--mute)" stroke-width="7" stroke-linecap="round" data-l="${s}"/><line class="hit" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="transparent" stroke-width="30" data-side="${s}"/>`;
+  return`<svg class="tapsvg" viewBox="0 0 320 240" role="img" aria-label="Triángulo rectángulo: toca un lado"><polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="rgba(79,70,229,.07)"/><path d="M${P[0][0]+u1[0]} ${P[0][1]+u1[1]} L${P[0][0]+u1[0]+u2[0]} ${P[0][1]+u1[1]+u2[1]} L${P[0][0]+u2[0]} ${P[0][1]+u2[1]}" fill="none" stroke="var(--bad)" stroke-width="2.5"/>${side(P[0],P[1],'cat1')}${side(P[0],P[2],'cat2')}${side(P[1],P[2],'hip')}</svg>`}
+function qTap(){const t=Math.random()<.6?'hip':'cat';return{type:'tap',tag:'Elementos',prompt:t==='hip'?'Toca la <b class="C">hipotenusa</b> del triángulo rectángulo.':'Toca un <b class="A">cateto</b> del triángulo rectángulo.',txt:t==='hip'?'Tocar la hipotenusa':'Tocar un cateto',svg:tapSVG(),ans:t,show:t==='hip'?'la hipotenusa: el lado frente al ángulo recto':'un cateto: un lado del ángulo recto',hint:'Busca el cuadradito rojo: marca el ángulo recto.',exp:'La <b>hipotenusa</b> es el lado mayor y está frente al ángulo recto. Los <b>catetos</b> son los dos lados que forman el ángulo recto.'}}
+const ELQ=[['El lado mayor, opuesto al ángulo recto, se llama…','hipotenusa',['cateto','vértice','altura']],['Los lados que forman el ángulo recto se llaman…','catetos',['radios','vértices','diagonales']],['Si c es la hipotenusa, ¿cuál es la fórmula?','c² = a² + b²',['c = a + b','c² = a² − b²','c² = a × b']],['Si c es la hipotenusa: a² = ?','c² − b²',['c² + b²','b² − c²','c − b']],['El ángulo recto mide…','90°',['45°','60°','180°']],['¿Qué lado es el más largo en un triángulo rectángulo?','la hipotenusa',['el cateto a','el cateto b','todos miden igual']]];
+function qElem(){const[q,a,w]=pick(ELQ);return{type:'mc',tag:'Elementos',prompt:q,ans:a,opts:shuffle([a,...w]),show:a,hint:'Recuerda: catetos = lados del ángulo recto; hipotenusa = lado mayor, frente al ángulo recto.',exp:`Respuesta: <b>${a}</b>.`}}
+const TF=[['La hipotenusa es el lado más corto del triángulo rectángulo.',0,'La hipotenusa es el lado <b>mayor</b>.'],['Los catetos son los lados que forman el ángulo recto.',1,'Los catetos forman el ángulo de 90°.'],['El teorema de Pitágoras se cumple en cualquier triángulo.',0,'Solo se cumple en los triángulos <b>rectángulos</b>.'],['La hipotenusa está frente al ángulo recto.',1,'Es el lado opuesto al ángulo de 90°.'],['Si c es la hipotenusa, entonces a² = c² − b².',1,'De c² = a² + b² se despeja a² = c² − b².'],['Un triángulo rectángulo tiene dos ángulos rectos.',0,'Solo tiene <b>un</b> ángulo recto.'],['5² es igual a 10.',0,'5² = 5 × 5 = 25, no 5 × 2.'],['√49 = 7, porque 7 × 7 = 49.',1,'Exacto: la raíz cuadrada de 49 es 7.']];
+function qTF(){const[s,v,e]=pick(TF);return{type:'mc',tag:'Verdadero o falso',prompt:`¿Verdadero o falso?<br><span style="font-size:.9em">${s}</span>`,txt:s,ans:v?'Verdadero':'Falso',opts:['Verdadero','Falso'],show:v?'Verdadero':'Falso',hint:'Lee con calma cada palabra.',exp:e}}
+function qSq(i){const n=i>=4?rnd(11,20):rnd(2,12);return{type:'num',tag:'Cuadrados',prompt:`Calcula: <span class="big">${n}²</span> =`,txt:`${n}²`,ans:n*n,unit:'',show:String(n*n),hint:`${n}² significa ${n} × ${n}, ¡no ${n} × 2!`,exp:`${n}² = ${n} × ${n} = <b>${n*n}</b>`}}
+function qRoot(i){const n=i>=4?rnd(11,20):rnd(2,12);return{type:'num',tag:'Raíces',prompt:`Calcula: <span class="big">√${n*n}</span> =`,txt:`√${n*n}`,ans:n,unit:'',show:String(n),hint:`¿Qué número multiplicado por sí mismo da ${n*n}? Puedes mirar la tabla de cuadrados en Repaso.`,exp:`√${n*n} = <b>${n}</b>, porque ${n} × ${n} = ${n*n}`}}
+function qArea(){const n=rnd(3,13),a=n*n;return{type:'mc',tag:'Área',prompt:`¿Cuál es el área de un cuadrado de lado ${n} cm?`,ans:a+' cm²',opts:mk(a+' cm²',nums(a,[4*n,2*n,a+n,(n+1)**2]).map(v=>v+' cm²'),[4*n+' cm²']),show:a+' cm²',hint:'Área del cuadrado = lado × lado.',exp:`Área = ${n} × ${n} = <b>${a} cm²</b>. Por eso a² es el área del cuadrado construido sobre el lado a.`}}
+function qHypFill(i){const[a,b,c]=triOf(setFor(i)),u=U();return{type:'fill',tag:'Hipotenusa',prompt:'Calcula x completando los pasos:',txt:`Catetos ${a} y ${b} → hipotenusa`,fig:fig('tri',{a,b,c,x:'c',u}),lines:hypLines(a,b,c,u),show:`${c} ${u}`,hint:H_HYP,exp:hypExp(a,b,c,u)}}
+function qHypNum(i){const[a,b,c]=triOf(setFor(i)),u=U();return{type:'num',tag:'Hipotenusa',prompt:'Calcula x en el triángulo rectángulo:',txt:`Catetos ${a} y ${b} → hipotenusa`,fig:fig('tri',{a,b,c,x:'c',u}),ans:c,unit:u,show:`${c} ${u}`,hint:H_HYP,exp:hypExp(a,b,c,u)}}
+function qHypMC(i){const[a,b,c]=triOf(setFor(i)),u=U();return{type:'mc',tag:'Hipotenusa',prompt:`Los catetos de un triángulo rectángulo miden ${a} ${u} y ${b} ${u}. ¿Cuánto mide la hipotenusa?`,ans:`${c} ${u}`,opts:mk(`${c} ${u}`,nums(c,[a+b,c+1,c-1,c+2]).map(v=>v+' '+u),[(a+b)+' '+u]),show:`${c} ${u}`,hint:H_HYP+' (¡No sumes los catetos directamente!)',exp:hypExp(a,b,c,u)}}
+function qLegFill(i){const[a,b,c]=triOf(setFor(i)),u=U();return{type:'fill',tag:'Cateto',prompt:'Calcula x completando los pasos:',txt:`Hipotenusa ${c}, cateto ${b} → otro cateto`,fig:fig('tri',{a,b,c,x:'a',u}),lines:legLines(c,b,a,u),show:`${a} ${u}`,hint:H_LEG,exp:legExp(c,b,a,u)}}
+function qLegNum(i){const[a,b,c]=triOf(setFor(i)),u=U();return{type:'num',tag:'Cateto',prompt:'Calcula x en el triángulo rectángulo:',txt:`Hipotenusa ${c}, cateto ${a} → otro cateto`,fig:fig('tri',{a,b,c,x:'b',u}),ans:b,unit:u,show:`${b} ${u}`,hint:H_LEG,exp:legExp(c,a,b,u)}}
+function qLegMC(i){const[a,b,c]=triOf(setFor(i)),u=U();return{type:'mc',tag:'Cateto',prompt:`La hipotenusa de un triángulo rectángulo mide ${c} ${u} y un cateto mide ${a} ${u}. ¿Cuánto mide el otro cateto?`,ans:`${b} ${u}`,opts:mk(`${b} ${u}`,nums(b,[c-a,b+1,b-1,b+2,c+a]).map(v=>v+' '+u),[(c-a)+' '+u]),show:`${b} ${u}`,hint:H_LEG+' (¡No restes los lados directamente!)',exp:legExp(c,a,b,u)}}
+function word(i){const sc=pick(SCN),[a,b,c]=triOf(setFor(i)),u=sc.u,v={a,b,c},ans=v[sc.x],k=sc.x==='a'?b:a;return{sc,a,b,c,u,ans,k,fig:fig(sc.t,{a,b,c,x:sc.x,u}),long:sc.long(a,b,c),isH:sc.x==='c'}}
+function qWordFill(i){const w=word(i);return{type:'fill',tag:'Problema',prompt:w.long+'<br><span style="font-size:.85em;color:var(--mute)">Completa los pasos:</span>',txt:strip(w.long),fig:w.fig,lines:w.isH?hypLines(w.a,w.b,w.c,w.u):legLines(w.c,w.k,w.ans,w.u),show:`${w.ans} ${w.u}`,hint:w.isH?H_HYP:'El dato más largo es la hipotenusa. '+H_LEG,exp:w.isH?hypExp(w.a,w.b,w.c,w.u):legExp(w.c,w.k,w.ans,w.u)}}
+function qWordNum(i){const w=word(i);return{type:'num',tag:'Problema',prompt:w.long,txt:strip(w.long),fig:w.fig,ans:w.ans,unit:w.u,show:`${w.ans} ${w.u}`,hint:w.isH?H_HYP:'El dato más largo es la hipotenusa. '+H_LEG,exp:w.isH?hypExp(w.a,w.b,w.c,w.u):legExp(w.c,w.k,w.ans,w.u)}}
+function qWordMC(i){const w=word(i),pool=w.isH?[w.a+w.b,w.c+1,w.c-1,w.c+2]:[w.c-w.k,w.ans+1,w.ans-1,w.ans+2];return{type:'mc',tag:'Problema',prompt:w.long,txt:strip(w.long),fig:w.fig,ans:`${w.ans} ${w.u}`,opts:mk(`${w.ans} ${w.u}`,nums(w.ans,pool).map(n=>n+' '+w.u)),show:`${w.ans} ${w.u}`,hint:w.isH?H_HYP:H_LEG,exp:w.isH?hypExp(w.a,w.b,w.c,w.u):legExp(w.c,w.k,w.ans,w.u)}}
+function rt(i){let[a,b,c]=triOf(setFor(i));const ok=Math.random()<.5;if(!ok)c+=pick([1,-1,2]);if(a>b)[a,b]=[b,a];return{a,b,c,ok,s:a*a+b*b}}
+const rtExp=r=>`${r.a}² + ${r.b}² = ${r.a*r.a} + ${r.b*r.b} = ${r.s}<br>${r.c}² = ${r.c*r.c}<br>${r.ok?'Son iguales → <b>Sí</b> es rectángulo.':'No son iguales → <b>No</b> es rectángulo.'}`;
+function qRectFill(i){const r=rt(i);return{type:'fill',tag:'¿Es rectángulo?',prompt:`¿Los lados ${r.a}, ${r.b} y ${r.c} forman un triángulo rectángulo? Compruébalo:`,txt:`¿${r.a}, ${r.b} y ${r.c} forman un triángulo rectángulo?`,lines:[[`${r.a}² + ${r.b}² = `,B(r.a*r.a),' + ',B(r.b*r.b),' = ',B(r.s)],[`${r.c}² = `,B(r.c*r.c)],['¿Es rectángulo? ',{sel:['Sí','No'],v:r.ok?'Sí':'No'}]],show:r.ok?'Sí':'No',hint:'Suma los cuadrados de los dos lados menores y compáralo con el cuadrado del lado mayor.',exp:rtExp(r)}}
+function qRectMC(i){const r=rt(i);return{type:'mc',tag:'¿Es rectángulo?',prompt:`¿Los lados ${r.a} cm, ${r.b} cm y ${r.c} cm forman un triángulo rectángulo?`,ans:r.ok?'Sí':'No',opts:['Sí','No'],show:r.ok?'Sí':'No',hint:'Comprueba si (lado menor)² + (lado mediano)² = (lado mayor)².',exp:rtExp(r)}}
+
+const SECS=[
+ {id:'el',n:1,col:'#6366f1',t:'Elementos del triángulo rectángulo',d:'Identifica catetos, hipotenusa y ángulo recto.',g:[qTap,qElem,qTF,qTap]},
+ {id:'sq',n:2,col:'#0ea5e9',t:'Cuadrados y raíces',d:'Calcula potencias al cuadrado y raíces cuadradas.',g:[qSq,qRoot,qArea,qSq,qRoot]},
+ {id:'hyp',n:3,col:'#16a34a',t:'Hallar la hipotenusa',d:'Completa los pasos: suma los cuadrados y saca la raíz.',g:[qHypFill,qHypNum,qHypMC,qHypFill]},
+ {id:'leg',n:4,col:'#f97316',t:'Hallar un cateto',d:'Resta los cuadrados y saca la raíz.',g:[qLegFill,qLegNum,qLegMC,qLegFill]},
+ {id:'prob',n:5,col:'#db2777',t:'Problemas de la vida real',d:'Escaleras, postes, cometas, pantallas y rampas.',g:[qWordFill,qWordNum,qWordMC]},
+ {id:'rect',n:6,col:'#0891b2',t:'¿Es un triángulo rectángulo?',d:'Comprueba si c² = a² + b².',g:[qRectFill,qRectMC]},
+ {id:'eval',n:'★',col:'#f59e0b',t:'Evaluación final',d:'10 preguntas de todos los temas, sin pistas y con un solo intento.',ev:1,g:[qTap,qTF,qSq,qRoot,qHypFill,qHypMC,qLegFill,qLegMC,qWordNum,qWordFill,qRectMC]}];
+
+/* ================= PROGRESO ================= */
+const KEY='pq-data';
+let D=(()=>{try{return JSON.parse(store.get(KEY))||{}}catch(e){return{}}})();D.best=D.best||{};D.ficha=D.ficha||{};
+const save=()=>store.set(KEY,JSON.stringify(D));
+const starsOf=(p,m)=>{const r=p/m;return r>=.9?3:r>=.7?2:r>=.5?1:0};
+const starStr=k=>'★'.repeat(k)+`<span class="off">${'★'.repeat(3-k)}</span>`;
+
+/* ---------- inicio ---------- */
+function renderHome(){const has=!!D.name;$('#whoAsk').hidden=has;$('#whoHi').hidden=!has;$('#hdrName').textContent=has?D.name:'Cuestionario interactivo';
+  if(has){$('#hiName').textContent=D.name.split(' ')[0];const done=SECS.filter(s=>D.best[s.id]).length;$('#progTxt').textContent=`Temas completados: ${done} de ${SECS.length} · Ficha: ${Object.values(D.ficha).filter(Boolean).length} de 8`;$('#progBar').style.width=(done/SECS.length*100)+'%'}
+  $('#secs').innerHTML=SECS.map(s=>{const b=D.best[s.id],k=b?b.stars:0;return`<button class="sec${s.ev?' eval':''}" data-sec="${s.id}"><span class="n" style="background:${s.col}">${s.n}</span><b>${s.t}</b><span>${s.d}</span><div class="st"><span class="stars">${starStr(k)}</span><span style="color:var(--mute)">${b?`Mejor: ${b.pts}/${b.max}`:'Sin empezar'}</span></div></button>`}).join('')}
+function saveName(){const n=$('#pName').value.trim().replace(/\s+/g,' ');if(n.length<3){$('#nameErr').textContent='Escribe tu nombre y apellido.';$('#pName').focus();SFX.bad();return false}D.name=n;save();$('#nameErr').textContent='';SFX.ok();pet('happy',`¡Hola, ${n.split(' ')[0]}! Elige un tema. Te recomiendo empezar por el 1.`);renderHome();return true}
+$('#saveName').addEventListener('click',saveName);$('#pName').addEventListener('keydown',e=>{if(e.key==='Enter')saveName()});
+let chgArm=0;$('#chgName').addEventListener('click',()=>{if(Date.now()-chgArm>4000){chgArm=Date.now();$('#chgName').textContent='¿Seguro? Se borrará el progreso de '+D.name.split(' ')[0];return}$('#chgName').textContent='Cambiar alumno';$('#pName').value='';delete D.name;D.best={};D.ficha={};save();renderHome();renderFicha();$('#pName').focus();toast('Listo: ahora puede escribir su nombre otro alumno.')});
+$('#secs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;if(!D.name){$('#nameErr').textContent='Primero escribe tu nombre y apellido.';$('#pName').focus();SFX.bad();$('#whoAsk').scrollIntoView({block:'center',behavior:'smooth'});return}SFX.click();startSec(b.dataset.sec)});
+
+/* ================= MOTOR DEL CUESTIONARIO ================= */
+let Q={list:[],i:0,pts:0,sec:null,log:[],tries:0,done:false};
+function startSec(id){const s=SECS.find(x=>x.id===id),n=s.ev?10:8;let order=[];while(order.length<n)order=order.concat(shuffle(s.g));
+  Q={sec:s,n,list:order.slice(0,n).map((g,i)=>g(s.ev?i%8:i)),i:0,pts:0,log:[],tries:0,done:false};$('#qSec').textContent=s.t;show('sQuiz');renderQ()}
+function answerUI(q){if(q.type==='mc')return`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  if(q.type==='num')return`<div class="numrow"><span>x =</span><input id="numIn" inputmode="numeric" autocomplete="off" aria-label="Tu respuesta"><span>${q.unit}</span></div>`;
+  if(q.type==='tap')return q.svg;
+  return`<div class="fill">${q.lines.map(l=>`<div class="fl">${l.map(p=>typeof p==='string'?`<span>${p}</span>`:p.sel?`<select class="blank" data-v="${p.v}" aria-label="Elige"><option value="">¿?</option>${p.sel.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input class="blank" data-v="${p.b}" inputmode="numeric" autocomplete="off" aria-label="Casillero" style="width:${Math.max(2.6,String(p.b).length*.8+1.6)}em">`).join('')}</div>`).join('')}</div>`}
+function renderQ(){const q=Q.list[Q.i],ev=Q.sec.ev;Q.tries=0;Q.done=false;
+  $('#qCount').textContent=`Pregunta ${Q.i+1} de ${Q.n}`;$('#qPts').textContent=Q.pts;$('#qBar').style.width=(Q.i/Q.n*100)+'%';
+  $('#qCard').innerHTML=`<div class="qhead"><span class="tag">${q.tag}</span><div class="minicat pet" data-s="idle"></div></div><div class="qtext">${q.prompt}</div>${q.fig?`<div class="qfig">${q.fig}</div>`:''}${answerUI(q)}<div id="hintBox"></div><div id="fbBox"></div>
+  <div class="qact">${!ev&&q.type!=='mc'&&q.type!=='tap'?'<button class="btn btn-sec" id="hintBtn">💡 Pista</button>':''}${!ev&&(q.type==='mc')?'<button class="btn btn-sec" id="hintBtn">💡 Pista</button>':''}${q.type==='num'||q.type==='fill'?'<button class="btn btn-primary" id="chkBtn">Comprobar</button>':''}<button class="btn btn-primary" id="nextBtn" hidden>${Q.i+1<Q.n?'Siguiente →':'Ver resultado'}</button></div>`;
+  mountPets();const f=$('#qCard input');if(f&&matchMedia('(pointer:fine)').matches)f.focus({preventScroll:true})}
+function finishQ(ok,userTxt){const q=Q.list[Q.i];Q.done=true;const gain=ok?(Q.tries<=1?10:5):0;Q.pts+=gain;$('#qPts').textContent=Q.pts;
+  Q.log.push({ok,txt:q.txt||strip(q.prompt),ans:q.show,user:userTxt});
+  $('#fbBox').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?pick(['¡Correcto!','¡Excelente!','¡Muy bien!','¡Miau, genial!'])+` +${gain} puntos`:'La respuesta correcta es: '+q.show}<div class="exp">${q.exp}</div></div>`;
+  ok?SFX.ok():SFX.bad();pet(ok?'happy':'sad');const c=$('#chkBtn');if(c)c.hidden=true;const h=$('#hintBtn');if(h)h.hidden=true;const n=$('#nextBtn');n.hidden=false;n.focus({preventScroll:true});n.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function retry(msg){Q.tries++;SFX.bad();pet('scared');$('#fbBox').innerHTML=`<div class="fb try">${msg} Te queda 1 intento.</div>`;showHint()}
+function showHint(){const q=Q.list[Q.i];if(Q.sec.ev)return;$('#hintBox').innerHTML=`<div class="hint">💡 ${q.hint}</div>`;const h=$('#hintBtn');if(h)h.hidden=true}
+const nv=s=>{const t=String(s).replace(/[\s.,]/g,'');return t===''?NaN:Number(t)};
+$('#qCard').addEventListener('click',e=>{const q=Q.list[Q.i];if(!q)return;
+  if(e.target.closest('#hintBtn')){SFX.hint();showHint();return}
+  if(e.target.closest('#nextBtn')){Q.i++;Q.i>=Q.n?finishSec():renderQ();scrollTo({top:0,behavior:'smooth'});return}
+  if(Q.done)return;
+  const o=e.target.closest('.opt');if(o&&q.type==='mc'){const v=q.opts[+o.dataset.i],ok=v===q.ans;$$('#qCard .opt').forEach((b,i)=>{if(q.opts[i]===q.ans)b.classList.add('good');else if(b===o)b.classList.add('bad');b.disabled=true});Q.tries=1;finishQ(ok,v);return}
+  const t=e.target.closest('[data-side]');if(t&&q.type==='tap'){const s=t.dataset.side,ok=q.ans==='hip'?s==='hip':s!=='hip';$$('#qCard [data-l]').forEach(l=>l.setAttribute('stroke',l.dataset.l==='hip'?'var(--C)':'var(--A)'));const m=$(`#qCard [data-l="${s}"]`);m.setAttribute('stroke-width','12');if(!ok)m.setAttribute('stroke','var(--bad)');Q.tries=1;finishQ(ok,s==='hip'?'hipotenusa':'cateto');return}
+  if(e.target.closest('#chkBtn'))check()});
+$('#qCard').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();if(!Q.done)check();else $('#nextBtn').click()}});
+function check(){const q=Q.list[Q.i],ev=Q.sec.ev;
+  if(q.type==='num'){const v=nv($('#numIn').value);if(isNaN(v)){toast('Escribe tu respuesta.');return}Q.tries++;const ok=v===q.ans;
+    if(ok||ev||Q.tries>=2){$('#numIn').classList.add(ok?'ok':'no');$('#numIn').disabled=true;finishQ(ok,v+' '+q.unit)}else{$('#numIn').classList.add('no');retry('Todavía no.');$('#numIn').addEventListener('input',e=>e.target.classList.remove('no'),{once:true})}return}
+  const fields=$$('#qCard .blank');if(fields.some(f=>f.value.trim()==='')){toast('Completa todos los casilleros.');return}
+  let all=true;fields.forEach(f=>{const ok=f.tagName==='SELECT'?f.value===f.dataset.v:nv(f.value)===Number(f.dataset.v);f.classList.toggle('ok',ok);f.classList.toggle('no',!ok);if(!ok)all=false});Q.tries++;
+  if(all||ev||Q.tries>=2){if(!all)fields.forEach(f=>{if(f.classList.contains('no')){f.value=f.dataset.v}});fields.forEach(f=>f.disabled=true);finishQ(all,all?q.show:'con errores')}
+  else{retry('Revisa los casilleros en rojo.');fields.forEach(f=>f.addEventListener('input',()=>f.classList.remove('no'),{once:true}))}}
+$('#qExit').addEventListener('click',()=>{SFX.click();if(Q.i>0&&Q.i<Q.n)toast('Saliste del tema. Puedes volver a empezarlo cuando quieras.');show('sInicio')});
+function finishSec(){const s=Q.sec,max=Q.n*10,k=starsOf(Q.pts,max),prev=D.best[s.id];
+  if(!prev||Q.pts>prev.pts){D.best[s.id]={pts:Q.pts,max,stars:k,date:new Date().toLocaleDateString('es-PE')};save()}
+  const msg=k===3?'¡Excelente! Dominas este tema.':k===2?'¡Muy bien! Repasa los errores y lo dominarás.':k===1?'¡Buen intento! Mira la resolución de tus errores y vuelve a intentarlo.':'¡No te rindas! Repasa la demostración y los ejemplos, y vuelve a intentarlo.';
+  const nx=SECS[SECS.indexOf(s)+1];
+  $('#finCard').innerHTML=`<div class="pet" data-s="idle"></div><h2 style="font-size:28px">${s.t}</h2><div class="stars">${starStr(k)}</div><div class="score">${Q.pts}<span style="font-size:24px;color:var(--mute)">/${max}</span></div><p style="font-weight:800;font-size:18px">${msg}</p>
+  <div class="rev">${Q.log.map((l,i)=>`<div><b>${l.ok?'✅':'❌'}</b><span><span class="k">${i+1}.</span> ${esc(l.txt)}<br><span class="k">Respuesta correcta:</span> ${esc(strip(l.ans))}</span></div>`).join('')}</div>
+  <div class="row"><button class="btn btn-primary" data-fin="again">🔄 Repetir tema</button>${nx?`<button class="btn btn-primary" data-fin="next">Siguiente: ${nx.t} →</button>`:''}<button class="btn btn-sec" data-fin="home">🏠 Temas</button><button class="btn btn-sec" data-fin="rev">📘 Repasar</button></div>`;
+  show('sFin');mountPets();k>=2?SFX.win():SFX.bad();pet(k>=2?'happy':'sad',null,3500);$('#qBar').style.width='100%'}
+$('#finCard').addEventListener('click',e=>{const b=e.target.closest('[data-fin]');if(!b)return;SFX.click();const a=b.dataset.fin;
+  if(a==='again')startSec(Q.sec.id);else if(a==='next')startSec(SECS[SECS.indexOf(Q.sec)+1].id);else if(a==='rev')show('sRepaso');else show('sInicio')});
+
+/* ================= FICHA DE PRÁCTICA ================= */
+const FICHA=[
+ {n:'01',g:'Práctica',t:'Calcula x en el siguiente triángulo rectángulo:',f:['tri',{a:6,b:8,c:10,x:'c',u:'m'}],ans:10,u:'m',s:['x² = 6² + 8²','x² = 36 + 64 = 100','x = √100 = 10 m']},
+ {n:'02',g:'Práctica',t:'Un rectángulo mide 9 cm de largo y 12 cm de ancho. ¿Cuánto mide su diagonal?',f:['rect',{a:9,b:12,c:15,x:'c',u:'cm'}],ans:15,u:'cm',s:['x² = 9² + 12²','x² = 81 + 144 = 225','x = √225 = 15 cm']},
+ {n:'03',g:'Práctica',t:'Una escalera de 10 m está apoyada en una pared. Si la base está a 6 m de la pared, ¿a qué altura llega?',f:['ladder',{a:8,b:6,c:10,x:'a',u:'m'}],ans:8,u:'m',s:['x² = 10² − 6²','x² = 100 − 36 = 64','x = √64 = 8 m']},
+ {n:'04',g:'Práctica',t:'Calcula x en el siguiente triángulo rectángulo:',f:['tri',{a:5,b:12,c:13,x:'b',u:'m'}],ans:12,u:'m',s:['x² = 13² − 5²','x² = 169 − 25 = 144','x = √144 = 12 m']},
+ {n:'05',g:'Tarea',t:'Halla la hipotenusa de un triángulo rectángulo cuyos catetos miden 5 cm y 12 cm.',f:['tri',{a:5,b:12,c:13,x:'c',u:'cm'}],ans:13,u:'cm',s:['x² = 5² + 12²','x² = 25 + 144 = 169','x = √169 = 13 cm']},
+ {n:'06',g:'Tarea',t:'Halla el cateto desconocido de un triángulo rectángulo si la hipotenusa mide 15 cm y el otro cateto 9 cm.',f:['tri',{a:9,b:12,c:15,x:'b',u:'cm'}],ans:12,u:'cm',s:['x² = 15² − 9²','x² = 225 − 81 = 144','x = √144 = 12 cm']},
+ {n:'07',g:'Tarea',t:'Un cable de 13 m sujeta un poste. Si el cable está fijado al suelo a 5 m del poste, ¿cuál es la altura del poste?',f:['pole',{a:12,b:5,c:13,x:'a',u:'m'}],ans:12,u:'m',s:['x² = 13² − 5²','x² = 169 − 25 = 144','x = √144 = 12 m']},
+ {n:'08',g:'Tarea',t:'Los catetos de un triángulo rectángulo miden 7 cm y 24 cm. Calcula la hipotenusa.',f:['tri',{a:7,b:24,c:25,x:'c',u:'cm'}],ans:25,u:'cm',s:['x² = 7² + 24²','x² = 49 + 576 = 625','x = √625 = 25 cm']}];
+function renderFicha(){let g='',h='';FICHA.forEach((x,i)=>{if(x.g!==g){g=x.g;h+=`<div class="fgroup">${g==='Práctica'?'✏️ Práctica':'🏠 Tarea'}</div>`}const ok=D.ficha[x.n];
+  h+=`<div class="card fx" data-f="${i}"><div><p><span class="num">${x.n}</span><span>${x.t}</span></p><div class="numrow"><span>x =</span><input inputmode="numeric" autocomplete="off" aria-label="Respuesta del ejercicio ${x.n}" ${ok?`value="${x.ans}" disabled class="ok"`:''}><span>${x.u}</span><button class="btn btn-primary" data-act="chk" ${ok?'hidden':''}>Comprobar</button></div>
+  <div class="ffb" style="margin-top:8px;font-weight:800">${ok?'<span class="done">✅ ¡Resuelto!</span>':''}</div><button class="btn btn-sec" data-act="sol" style="margin-top:8px;min-height:40px;font-size:14px">👀 Ver solución</button><div class="sol steps" hidden>${x.s.map(s=>`<div>${s}</div>`).join('')}</div></div><div class="qfig" style="margin:0">${fig(...x.f)}</div></div>`});
+  $('#fichaList').innerHTML=h;$('#fichaCount').textContent=`✅ ${Object.values(D.ficha).filter(Boolean).length} / 8`}
+$('#fichaList').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const card=b.closest('[data-f]'),x=FICHA[+card.dataset.f],inp=card.querySelector('input');
+  if(b.dataset.act==='sol'){const s=card.querySelector('.sol');s.hidden=!s.hidden;b.textContent=s.hidden?'👀 Ver solución':'🙈 Ocultar solución';SFX.click();return}
+  const v=nv(inp.value);if(isNaN(v)){toast('Escribe tu respuesta.');return}
+  if(v===x.ans){inp.classList.remove('no');inp.classList.add('ok');inp.disabled=true;b.hidden=true;card.querySelector('.ffb').innerHTML='<span class="done">✅ ¡Correcto! Muy bien.</span>';D.ficha[x.n]=true;save();SFX.ok();$('#fichaCount').textContent=`✅ ${Object.values(D.ficha).filter(Boolean).length} / 8`}
+  else{inp.classList.add('no');card.querySelector('.ffb').innerHTML='<span style="color:var(--bad)">❌ Todavía no. Revisa tus cálculos o mira la solución.</span>';SFX.bad()}});
+$('#fichaList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.target.closest('[data-f]').querySelector('[data-act=chk]').click()}});
+renderFicha();
+
+/* ================= RESULTADOS ================= */
+function resText(){const L=[`TEOREMA DE PITÁGORAS – Cuestionario interactivo`,`Alumno(a): ${D.name||'(sin nombre)'}`,`Fecha: ${new Date().toLocaleDateString('es-PE')}`,''];let tot=0,mx=0;
+  SECS.forEach(s=>{const b=D.best[s.id];L.push(`${s.n}. ${s.t}: ${b?`${b.pts}/${b.max} (${'★'.repeat(b.stars)}${'☆'.repeat(3-b.stars)})`:'sin realizar'}`);if(b){tot+=b.pts;mx+=b.max}});
+  L.push('',`Ficha de práctica: ${Object.values(D.ficha).filter(Boolean).length} de 8 ejercicios resueltos`,`Puntaje total: ${tot} de ${SECS.reduce((a,s)=>a+(s.ev?100:80),0)}`);return L.join('\n')}
+function renderRes(){$('#resWho').textContent=D.name?`Alumno(a): ${D.name}`:'Escribe tu nombre en Inicio para guardar tus resultados.';let tot=0;
+  $('#resBody').innerHTML=SECS.map(s=>{const b=D.best[s.id];if(b)tot+=b.pts;return`<tr><td>${s.n}. ${s.t}</td><td class="stars">${starStr(b?b.stars:0)}</td><td class="r">${b?`${b.pts}/${b.max}`:'—'}</td></tr>`}).join('')+`<tr><td>📝 Ficha de práctica</td><td></td><td class="r">${Object.values(D.ficha).filter(Boolean).length}/8</td></tr>`;
+  $('#resTotal').textContent=`Puntaje total: ${tot} de ${SECS.reduce((a,s)=>a+(s.ev?100:80),0)}`;$('#copyWrap').hidden=true}
+$('#copyRes').addEventListener('click',async()=>{const t=resText();try{await navigator.clipboard.writeText(t);toast('📋 ¡Copiado! Pégalo en un mensaje para tu profesor.');SFX.ok()}catch(e){$('#copyWrap').hidden=false;$('#copyTxt').value=t;$('#copyTxt').focus();$('#copyTxt').select()}});
+let resetArm=0;$('#resetRes').addEventListener('click',()=>{if(Date.now()-resetArm>4000){resetArm=Date.now();$('#resetRes').textContent='¿Seguro? Toca otra vez para borrar';return}D.best={};D.ficha={};save();renderRes();renderFicha();$('#resetRes').textContent='Borrar mi progreso';toast('Progreso borrado.')});
+
+if(D.name)$('#homeSay').textContent=`¡Miau, hola de nuevo ${D.name.split(' ')[0]}! Elige un tema o repasa antes de empezar.`;
+show('sInicio');
+}
+
+</script>
+</body>
+</html>
