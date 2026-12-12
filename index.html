@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -99,7 +100,7 @@
       background: linear-gradient(135deg, #4338ca 0%, #6d28d9 50%, #db2777 100%);
       color: white;
       text-align: center;
-      padding: 2.5rem 1rem 3rem;
+      padding: 4rem 1rem 3rem;
       border-bottom-left-radius: 35px;
       border-bottom-right-radius: 35px;
       box-shadow: 0 10px 25px rgba(109, 40, 217, 0.25);
@@ -113,11 +114,19 @@
       backdrop-filter: blur(8px);
     }
 
-    /* Botón Día / Noche */
-    .btn-tema {
+    /* Selector de apariencia: Día / Noche / Navidad */
+    .selector-tema {
       position: absolute;
-      top: 1.2rem;
+      top: 1.3rem;
       right: 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+      z-index: 3;
+    }
+
+    .btn-tema {
       background: rgba(255, 255, 255, 0.22);
       color: white;
       border: 2px solid rgba(255, 255, 255, 0.4);
@@ -136,6 +145,14 @@
     .btn-tema:hover {
       background: rgba(255, 255, 255, 0.35);
       transform: scale(1.05);
+    }
+
+    .btn-tema.activo,
+    .btn-tema.activo:hover {
+      background: #ffffff;
+      color: #4338ca;
+      border-color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
     }
 
     header h1 {
@@ -518,12 +535,159 @@
       padding: 0 0.5rem;
     }
 
+    /* =========================================
+       MODO NAVIDEÑO 🎄
+       ========================================= */
+    body.modo-navidad {
+      --primario: #f87171;
+      --texto: #fef7ed;
+      --texto-secundario: #cbd5e1;
+      --fondo-base: #030712;
+      --tarjeta-bg: rgba(12, 20, 38, 0.86);
+      --boton-curso-bg: rgba(30, 41, 59, 0.85);
+      --boton-curso-borde: #3f2a35;
+      --barra-bg: rgba(12, 20, 38, 0.86);
+      --barra-borde: #7f1d1d;
+      --titulo-seccion: #fff7ed;
+      --migas-hover: rgba(220, 38, 38, 0.2);
+      --footer-bg: rgba(20, 8, 12, 0.92);
+      --footer-borde: #a16207;
+      --firma-gradiente: linear-gradient(135deg, #fef3c7, #fbbf24, #fde68a);
+      background-image:
+        radial-gradient(circle at 12% 12%, rgba(254, 249, 195, 0.08) 0%, transparent 28%),
+        radial-gradient(circle at 80% 30%, rgba(22, 101, 52, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 30% 70%, rgba(127, 29, 29, 0.10) 0%, transparent 45%),
+        linear-gradient(180deg, #02040d 0%, #060f24 50%, #0b1a33 100%);
+      background-size: cover;
+      background-attachment: fixed;
+    }
+
+    body.modo-navidad header {
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255, 255, 255, 0.08) 0%, transparent 28%),
+        linear-gradient(135deg, rgba(69, 10, 10, 0.95) 0%, rgba(127, 29, 29, 0.93) 48%, rgba(20, 83, 45, 0.93) 100%);
+      border-bottom: 6px solid rgba(219, 230, 243, 0.85);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 28px rgba(220, 38, 38, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    body.modo-navidad .btn-tema.activo { color: #b91c1c; }
+
+    /* Guirnalda de luces en la parte superior del encabezado */
+    .guirnalda {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 34px;
+      pointer-events: none;
+      z-index: 1;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='20'%3E%3Cpath d='M0 1 Q23 17 46 1' fill='none' stroke='%2314532d' stroke-width='2.5'/%3E%3C/svg%3E") repeat-x top left;
+    }
+    body.modo-navidad .guirnalda { display: block; }
+
+    .foco {
+      position: absolute;
+      top: 9px;
+      width: 10px;
+      height: 15px;
+      margin-left: -5px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      animation: parpadeo 1.3s ease-in-out infinite alternate;
+    }
+    .foco::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 2.5px;
+      width: 5px;
+      height: 4px;
+      background: #365314;
+      border-radius: 1px;
+    }
+    .foco:nth-child(4n+1) { background: #ef4444; color: #ef4444; }
+    .foco:nth-child(4n+2) { background: #facc15; color: #facc15; }
+    .foco:nth-child(4n+3) { background: #22c55e; color: #22c55e; }
+    .foco:nth-child(4n+4) { background: #38bdf8; color: #38bdf8; }
+
+    @keyframes parpadeo {
+      from { opacity: 0.4; box-shadow: none; }
+      to { opacity: 1; box-shadow: 0 0 10px 3px currentColor; }
+    }
+
+    /* Cuenta regresiva a Navidad */
+    .cuenta-navidad { display: none; }
+    body.modo-navidad .cuenta-navidad {
+      display: block;
+      width: fit-content;
+      margin: 0.8rem auto 0;
+      padding: 0.35rem 1.1rem;
+      border-radius: 50px;
+      background: rgba(250, 204, 21, 0.95);
+      color: #7f1d1d;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      box-shadow: 0 3px 0 #b45309, 0 0 18px rgba(250, 204, 21, 0.35);
+    }
+
+    body.modo-navidad .titulo-seccion { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); }
+    body.modo-navidad footer .texto-footer { color: #fde68a; }
+
+    /* Nieve acumulada sobre las tarjetas */
+    body.modo-navidad .tarjeta-grado,
+    body.modo-navidad .tarjeta { position: relative; }
+    body.modo-navidad .tarjeta-grado::before,
+    body.modo-navidad .tarjeta::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 18px;
+      right: 18px;
+      height: 22px;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 9px, #e2ebf6 7px, transparent 7.5px),
+        radial-gradient(circle at 34% 9px, #e2ebf6 9px, transparent 9.5px),
+        radial-gradient(circle at 58% 9px, #e2ebf6 6px, transparent 6.5px),
+        radial-gradient(circle at 80% 9px, #e2ebf6 8px, transparent 8.5px),
+        linear-gradient(#e2ebf6, #e2ebf6) top / 100% 10px no-repeat;
+      border-radius: 10px 10px 0 0;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Colores navideños de grados y tarjetas */
+    body.modo-navidad .grado-4 { border-color: #dc2626; box-shadow: 0 10px 0 #7f1d1d, 0 15px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(220, 38, 38, 0.18); }
+    body.modo-navidad .grado-4 .icono-circulo { background: rgba(239, 68, 68, 0.22); }
+    body.modo-navidad .grado-5 { border-color: #16a34a; box-shadow: 0 10px 0 #14532d, 0 15px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(34, 197, 94, 0.16); }
+    body.modo-navidad .grado-5 .icono-circulo { background: rgba(34, 197, 94, 0.22); }
+    body.modo-navidad .grado-6 { border-color: #d97706; box-shadow: 0 10px 0 #78350f, 0 15px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(251, 191, 36, 0.16); }
+    body.modo-navidad .grado-6 .icono-circulo { background: rgba(251, 191, 36, 0.22); }
+
+    body.modo-navidad .tarjeta { border-color: #16a34a; box-shadow: 0 10px 0 #14532d, 0 15px 30px rgba(0, 0, 0, 0.55); }
+    body.modo-navidad .tarjeta .etiqueta { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; }
+    body.modo-navidad .tarjeta-juego { border-color: #dc2626; box-shadow: 0 10px 0 #7f1d1d, 0 15px 30px rgba(0, 0, 0, 0.55); }
+    body.modo-navidad .tarjeta-juego .icono-circulo { background: rgba(239, 68, 68, 0.22); }
+    body.modo-navidad .tarjeta-juego .etiqueta { background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; }
+    body.modo-navidad .tarjeta-cuestionario { border-color: #d97706; box-shadow: 0 10px 0 #78350f, 0 15px 30px rgba(0, 0, 0, 0.55); }
+    body.modo-navidad .tarjeta-cuestionario .icono-circulo { background: rgba(251, 191, 36, 0.22); }
+    body.modo-navidad .tarjeta-cuestionario .etiqueta { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; }
+
+    body.modo-navidad .flecha-ir { background: rgba(220, 38, 38, 0.25); color: #fecaca; }
+
+    body.modo-navidad .btn-volver { background: linear-gradient(135deg, #16a34a, #15803d); box-shadow: 0 4px 0 #14532d; }
+    body.modo-navidad .btn-volver:hover { box-shadow: 0 6px 0 #14532d; }
+    body.modo-navidad .btn-volver:active { box-shadow: 0 2px 0 #14532d; }
+
+    body.modo-navidad .modal-caja button { background: linear-gradient(135deg, #dc2626, #b91c1c); box-shadow: 0 4px 0 #7f1d1d; }
+
+    @media (max-width: 760px) {
+      header { padding-top: 2.4rem; }
+      .selector-tema { position: static; margin: 0 auto 1rem; }
+      .btn-tema { font-size: 0.85rem; padding: 0.4rem 0.8rem; }
+    }
+
     @media (max-width: 600px) {
-      .btn-tema {
-        position: static;
-        margin: 0 auto 1rem;
-        width: fit-content;
-      }
       header h1 {
         font-size: 2rem;
       }
@@ -536,12 +700,17 @@
   <canvas id="cieloEstrellado"></canvas>
 
   <header>
-    <button class="btn-tema" id="btnTema" onclick="alternarTema()">
-      🌙 Modo Nocturno
-    </button>
+    <div class="guirnalda" id="guirnalda" aria-hidden="true"></div>
 
-    <h1>🎒 Mundo Matemático Interactivo 🌟</h1>
-    <p>¡Elige tu grado y tu curso para empezar a jugar y practicar!</p>
+    <div class="selector-tema" role="group" aria-label="Elegir apariencia">
+      <button class="btn-tema" data-tema="dia" onclick="aplicarTema('dia')">☀️ Día</button>
+      <button class="btn-tema" data-tema="nocturno" onclick="aplicarTema('nocturno')">🌙 Noche</button>
+      <button class="btn-tema" data-tema="navidad" onclick="aplicarTema('navidad')">🎄 Navidad</button>
+    </div>
+
+    <h1 id="tituloPrincipal">🎒 Mundo Matemático Interactivo 🌟</h1>
+    <p id="subtituloPrincipal">¡Elige tu grado y tu curso para empezar a jugar y practicar!</p>
+    <div class="cuenta-navidad" id="cuentaNavidad"></div>
   </header>
 
   <main>
@@ -599,6 +768,7 @@
     const datosEscuela = {
       "4to de Primaria": {
         icono: "🚀",
+        iconoNavidad: "🎅",
         clase: "grado-4",
         descripcion: "Exploradores de los números",
         cursos: {
@@ -666,6 +836,7 @@
       },
       "5to de Primaria": {
         icono: "🌟",
+        iconoNavidad: "⛄",
         clase: "grado-5",
         descripcion: "Aventureros matemáticos",
         cursos: {
@@ -733,6 +904,7 @@
       },
       "6to de Primaria": {
         icono: "🏆",
+        iconoNavidad: "🎁",
         clase: "grado-6",
         descripcion: "Maestros de primaria",
         cursos: {
@@ -803,12 +975,13 @@
     let gradoActual = null;
     let cursoActual = null;
     let temaActual = null;
+    let temaVisual = "dia"; // dia | nocturno | navidad
 
     const contenedor = document.getElementById("contenedor");
     const migas = document.getElementById("migas");
     const btnVolver = document.getElementById("btnVolver");
     const tituloSeccion = document.getElementById("tituloSeccion");
-    const btnTema = document.getElementById("btnTema");
+    const botonesTema = document.querySelectorAll(".btn-tema");
 
     // =========================================================
     // ANIMACIÓN DE FONDO:
@@ -859,6 +1032,8 @@
       canvas.height = window.innerHeight;
       crearEstrellas();
       crearNubes();
+      crearCopos();
+      colocarGuirnalda();
     }
 
     function crearEstrellas() {
@@ -1467,8 +1642,602 @@
       ctx.restore();
     }
 
+    // =========================================================
+    // ESCENA NAVIDEÑA: luna llena, nieve con símbolos matemáticos,
+    // trineo volador, árbol con esferas numeradas, regalos
+    // y un muñeco de nieve que piensa en matemática navideña
+    // =========================================================
+    let copos = [];
+    const simbolosNieve = ["+", "−", "×", "÷", "=", "π", "√", "%", "∑"];
+    let tiempoNavidad = 0;
+    const chispasTrineo = [];
+    const trineo = { activo: false, x: 0, y: 0, yBase: 0, espera: 180 };
+    const pensamientosNavidad = [];
+    const formulasNavidad = [
+      "24 + 1 = 25 🎄",
+      "🎁 + 🎁 + 🎁 = 3 🎁",
+      "8 renos × 4 patas = 32 🦌",
+      "12 ÷ 4 = 3 ⛄",
+      "🍪 × 4 = 🍪🍪🍪🍪",
+      "La ⭐ tiene 5 puntas",
+      "1 + 2 + 3 = 6 🔔",
+      "¡Feliz Navidad! 🎅"
+    ];
+    let temporizadorNavidad = 60;
+    let indiceFormulaNavidad = 0;
+
+    function nuevoCopo(inicial) {
+      const esSimbolo = Math.random() < 0.12;
+      return {
+        x: Math.random() * canvas.width,
+        y: inicial ? Math.random() * canvas.height : -20 - Math.random() * 40,
+        radio: Math.random() * 2.4 + 0.8,
+        simbolo: esSimbolo ? simbolosNieve[Math.floor(Math.random() * simbolosNieve.length)] : null,
+        color: Math.random() < 0.5 ? "#fde68a" : "#ffffff",
+        tam: 13 + Math.random() * 9,
+        vy: esSimbolo ? 0.5 + Math.random() * 0.6 : 0.4 + Math.random() * 1.2,
+        fase: Math.random() * Math.PI * 2,
+        amplitud: 0.3 + Math.random() * 0.7,
+        alpha: 0.55 + Math.random() * 0.45,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.02
+      };
+    }
+
+    function crearCopos() {
+      copos = [];
+      const cantidad = Math.min(260, Math.floor((canvas.width * canvas.height) / 7000));
+      for (let i = 0; i < cantidad; i++) copos.push(nuevoCopo(true));
+    }
+
+    function trazarEstrella(x, y, rExt, rInt, puntas) {
+      ctx.beginPath();
+      for (let i = 0; i < puntas * 2; i++) {
+        const r = i % 2 === 0 ? rExt : rInt;
+        const ang = -Math.PI / 2 + (i * Math.PI) / puntas;
+        const px = x + Math.cos(ang) * r;
+        const py = y + Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function dibujarReno(x, y, t) {
+      ctx.lineCap = "round";
+      // Patas galopando
+      const g = Math.sin(t * 0.35) * 5;
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x + 9, y + 4); ctx.lineTo(x + 13 + g, y + 16);
+      ctx.moveTo(x + 5, y + 4); ctx.lineTo(x + 7 - g, y + 16);
+      ctx.moveTo(x - 7, y + 4); ctx.lineTo(x - 11 - g, y + 15);
+      ctx.moveTo(x - 11, y + 3); ctx.lineTo(x - 16 + g, y + 14);
+      ctx.stroke();
+      // Cuerpo, cuello y cabeza
+      ctx.fillStyle = "#92400e";
+      ctx.beginPath(); ctx.ellipse(x, y, 16, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x + 10, y - 4); ctx.lineTo(x + 19, y - 16);
+      ctx.lineTo(x + 24, y - 12); ctx.lineTo(x + 15, y + 2);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + 23, y - 15, 6.5, 4.2, 0.25, 0, Math.PI * 2); ctx.fill();
+      // Colita, hocico y ojo
+      ctx.fillStyle = "#fef3c7";
+      ctx.beginPath(); ctx.arc(x - 16, y - 3, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#451a03";
+      ctx.beginPath(); ctx.arc(x + 29, y - 13.5, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(x + 23.5, y - 16.5, 1.2, 0, Math.PI * 2); ctx.fill();
+      // Cuernos
+      ctx.strokeStyle = "#d6a35c";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x + 20, y - 18); ctx.lineTo(x + 16, y - 28);
+      ctx.moveTo(x + 17.5, y - 24); ctx.lineTo(x + 12, y - 27);
+      ctx.moveTo(x + 23, y - 19); ctx.lineTo(x + 25, y - 30);
+      ctx.moveTo(x + 24.3, y - 25); ctx.lineTo(x + 29, y - 28);
+      ctx.stroke();
+      // Cascabel
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath(); ctx.arc(x + 15, y - 3, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function dibujarTrineo(x, y, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      const esc = canvas.width < 650 ? 0.65 : 0.9;
+      ctx.scale(esc, esc);
+
+      // Riendas doradas
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.9)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(26, -14);
+      ctx.quadraticCurveTo(60, -2, 90, -10);
+      ctx.quadraticCurveTo(114, -4, 138, -14);
+      ctx.stroke();
+
+      dibujarReno(80, -2 + Math.sin(t * 0.2) * 1.5, t);
+      dibujarReno(128, -6 + Math.sin(t * 0.2 + 1) * 1.5, t + 6);
+
+      // Saco de regalos
+      ctx.fillStyle = "#a16207";
+      ctx.beginPath(); ctx.ellipse(-20, -20, 13, 15, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#16a34a"; ctx.fillRect(-29, -39, 11, 10);
+      ctx.fillStyle = "#facc15"; ctx.fillRect(-24.5, -39, 2, 10);
+
+      // Papá Noel
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath(); ctx.ellipse(4, -22, 11, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(9, -27);
+      ctx.lineTo(19, -37 + Math.sin(t * 0.15) * 4);
+      ctx.stroke();
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath(); ctx.arc(20, -38 + Math.sin(t * 0.15) * 4, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath(); ctx.arc(6, -40, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath(); ctx.ellipse(8, -36, 7, 6.5, 0, 0, Math.PI); ctx.fill();
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath(); ctx.arc(9, -42, 1.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(-1, -45); ctx.lineTo(13, -45); ctx.lineTo(-9, -57);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(-2, -47, 16, 4);
+      ctx.beginPath(); ctx.arc(-9, -57, 3.2, 0, Math.PI * 2); ctx.fill();
+
+      // Trineo
+      ctx.fillStyle = "#b91c1c";
+      ctx.beginPath(); ctx.roundRect(-36, -16, 64, 17, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(-34, -18, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(-30, -16, 56, 3);
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-22, 1); ctx.lineTo(-22, 7);
+      ctx.moveTo(16, 1); ctx.lineTo(16, 7);
+      ctx.moveTo(-38, 7);
+      ctx.lineTo(30, 7);
+      ctx.quadraticCurveTo(42, 7, 40, -4);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function actualizarYDibujarTrineo(W) {
+      if (!trineo.activo) {
+        trineo.espera--;
+        if (trineo.espera <= 0) {
+          trineo.activo = true;
+          trineo.x = -240;
+          trineo.yBase = canvas.height * (0.14 + Math.random() * 0.16);
+        }
+      } else {
+        trineo.x += W < 650 ? 1.8 : 2.4;
+        trineo.y = trineo.yBase + Math.sin(trineo.x * 0.01) * 16;
+        if (Math.random() < 0.7) {
+          chispasTrineo.push({
+            x: trineo.x - 34, y: trineo.y + Math.random() * 8,
+            vx: -0.4 - Math.random() * 0.6, vy: 0.2 + Math.random() * 0.5,
+            vida: 0, max: 55 + Math.random() * 30, r: 1.5 + Math.random() * 2
+          });
+        }
+        if (trineo.x > W + 80) {
+          trineo.activo = false;
+          trineo.espera = 600 + Math.random() * 600;
+        }
+      }
+
+      // Estela de chispitas doradas
+      for (let i = chispasTrineo.length - 1; i >= 0; i--) {
+        const c = chispasTrineo[i];
+        c.vida++;
+        c.x += c.vx;
+        c.y += c.vy;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - c.vida / c.max);
+        ctx.fillStyle = "#fde68a";
+        trazarEstrella(c.x, c.y, c.r * 1.6, c.r * 0.6, 4);
+        ctx.fill();
+        ctx.restore();
+        if (c.vida >= c.max) chispasTrineo.splice(i, 1);
+      }
+
+      if (trineo.activo) dibujarTrineo(trineo.x, trineo.y, tiempoNavidad * 33);
+    }
+
+    function dibujarArbolYMunieco(W, H) {
+      const movil = W < 650;
+      const escala = movil ? 0.72 : 0.95;
+      ctx.save();
+      ctx.translate(W - (movil ? 105 : 165), H - (movil ? 55 : 72));
+      ctx.scale(escala, escala);
+
+      // Sombra suave sobre la nieve
+      ctx.fillStyle = "rgba(2, 6, 23, 0.3)";
+      ctx.beginPath(); ctx.ellipse(-50, 8, 160, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Tronco
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(-11, -26, 22, 30);
+
+      // Capas del árbol con nieve en los bordes
+      const capas = [
+        { base: -18, ancho: 82, alto: 85, color: "#14532d" },
+        { base: -70, ancho: 66, alto: 75, color: "#166534" },
+        { base: -118, ancho: 50, alto: 70, color: "#15803d" }
+      ];
+      capas.forEach(c => {
+        ctx.fillStyle = c.color;
+        ctx.beginPath();
+        ctx.moveTo(0, c.base - c.alto);
+        ctx.lineTo(c.ancho, c.base);
+        ctx.quadraticCurveTo(0, c.base + 12, -c.ancho, c.base);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(c.ancho, c.base);
+        ctx.quadraticCurveTo(0, c.base + 12, -c.ancho, c.base);
+        ctx.stroke();
+      });
+
+      // Guirnaldas doradas con luces que parpadean
+      const coloresLuces = ["#f87171", "#facc15", "#60a5fa", "#4ade80", "#f472b6"];
+      let indiceLuz = 0;
+      capas.forEach(c => {
+        const p0 = { x: -c.ancho * 0.62, y: c.base - c.alto * 0.28 };
+        const p1 = { x: 0, y: c.base - c.alto * 0.02 };
+        const p2 = { x: c.ancho * 0.55, y: c.base - c.alto * 0.42 };
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+        ctx.stroke();
+        for (let k = 0; k < 6; k++) {
+          const t = 0.08 + k * 0.17;
+          const lx = (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * p1.x + t * t * p2.x;
+          const ly = (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * p1.y + t * t * p2.y;
+          const encendida = Math.sin(tiempoNavidad * 3 + indiceLuz * 1.3) > -0.3;
+          const color = coloresLuces[indiceLuz % coloresLuces.length];
+          ctx.save();
+          ctx.fillStyle = color;
+          ctx.globalAlpha = encendida ? 1 : 0.35;
+          if (encendida) { ctx.shadowColor = color; ctx.shadowBlur = 10; }
+          ctx.beginPath(); ctx.arc(lx, ly + 3, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          indiceLuz++;
+        }
+      });
+
+      // Esferas con números y signos
+      const esferas = [
+        { x: -45, y: -32, c: "#dc2626", t: "1" },
+        { x: 48, y: -28, c: "#7c3aed", t: "=" },
+        { x: 30, y: -42, c: "#2563eb", t: "2" },
+        { x: -8, y: -60, c: "#d97706", t: "3" },
+        { x: -30, y: -92, c: "#db2777", t: "+" },
+        { x: 26, y: -100, c: "#16a34a", t: "×" },
+        { x: -14, y: -138, c: "#2563eb", t: "π" },
+        { x: 16, y: -152, c: "#dc2626", t: "÷" }
+      ];
+      esferas.forEach(e => {
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(e.x - 2.5, e.y - 11.5, 5, 4);
+        const g = ctx.createRadialGradient(e.x - 3, e.y - 3, 1, e.x, e.y, 9);
+        g.addColorStop(0, "rgba(255, 255, 255, 0.9)");
+        g.addColorStop(0.3, e.c);
+        g.addColorStop(1, e.c);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(e.x, e.y, 8.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 10px 'Fredoka', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(e.t, e.x, e.y + 1);
+      });
+
+      // Estrella brillante en la punta
+      const pulso = 1 + Math.sin(tiempoNavidad * 2.5) * 0.15;
+      const brillo = ctx.createRadialGradient(0, -194, 2, 0, -194, 34 * pulso);
+      brillo.addColorStop(0, "rgba(253, 224, 71, 0.75)");
+      brillo.addColorStop(1, "rgba(253, 224, 71, 0)");
+      ctx.fillStyle = brillo;
+      ctx.beginPath(); ctx.arc(0, -194, 34 * pulso, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#facc15";
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 1.5;
+      trazarEstrella(0, -194, 15, 6.5, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Regalos bajo el árbol
+      const regalos = [
+        { x: -72, y: -20, w: 30, h: 24, c: "#dc2626", cinta: "#facc15" },
+        { x: 30, y: -16, w: 34, h: 20, c: "#2563eb", cinta: "#f8fafc" },
+        { x: -38, y: -12, w: 22, h: 16, c: "#16a34a", cinta: "#f87171" }
+      ];
+      regalos.forEach(r => {
+        ctx.fillStyle = r.c;
+        ctx.fillRect(r.x, r.y, r.w, r.h);
+        ctx.fillStyle = r.cinta;
+        ctx.fillRect(r.x + r.w / 2 - 2.5, r.y, 5, r.h);
+        ctx.fillRect(r.x, r.y + r.h / 2 - 2.5, r.w, 5);
+        ctx.beginPath(); ctx.ellipse(r.x + r.w / 2 - 5, r.y - 3, 5, 3.5, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(r.x + r.w / 2 + 5, r.y - 3, 5, 3.5, 0.5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // ---- Muñeco de nieve ----
+      const sx = -155;
+      const saludo = Math.sin(tiempoNavidad * 2.2) * 6;
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(sx - 12, -62); ctx.lineTo(sx - 40, -80 + saludo);
+      ctx.moveTo(sx - 33, -75.5 + saludo * 0.75); ctx.lineTo(sx - 38, -84 + saludo * 0.75);
+      ctx.moveTo(sx + 12, -62); ctx.lineTo(sx + 38, -70);
+      ctx.moveTo(sx + 31, -68); ctx.lineTo(sx + 36, -78);
+      ctx.stroke();
+
+      ctx.fillStyle = "#dbe6f3";
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.8)";
+      ctx.lineWidth = 1.5;
+      [[-22, 27], [-60, 20], [-92, 14.5]].forEach(([y, r]) => {
+        ctx.beginPath(); ctx.arc(sx, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+
+      // Botones de carbón
+      ctx.fillStyle = "#1f2937";
+      [-66, -55, -32, -20].forEach(y => {
+        ctx.beginPath(); ctx.arc(sx, y, 2.4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Bufanda
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath(); ctx.roundRect(sx - 15, -80, 30, 7, 3.5); ctx.fill();
+      ctx.save();
+      ctx.translate(sx + 7, -76);
+      ctx.rotate(Math.sin(tiempoNavidad * 1.8) * 0.12);
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(-3.5, 0, 7, 17);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-3.5, 6, 7, 2);
+      ctx.fillRect(-3.5, 12, 7, 2);
+      ctx.restore();
+
+      // Cara
+      ctx.fillStyle = "#1f2937";
+      ctx.beginPath(); ctx.arc(sx - 5, -95, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 4, -95, 2, 0, Math.PI * 2); ctx.fill();
+      for (let k = 0; k < 5; k++) {
+        const ang = Math.PI * 0.25 + k * Math.PI * 0.125;
+        ctx.beginPath();
+        ctx.arc(sx + Math.cos(ang) * 7, -91 + Math.sin(ang) * 7, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.moveTo(sx - 1, -91); ctx.lineTo(sx - 15, -88.5); ctx.lineTo(sx - 1, -86.5);
+      ctx.closePath(); ctx.fill();
+
+      // Sombrero de copa con ramita de acebo
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(sx - 16, -106, 32, 4.5);
+      ctx.fillRect(sx - 10.5, -126, 21, 21);
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(sx - 10.5, -111, 21, 4.5);
+      ctx.fillStyle = "#16a34a";
+      ctx.beginPath(); ctx.ellipse(sx + 3, -112, 4, 2, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(sx + 9, -112, 4, 2, 0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath(); ctx.arc(sx + 6, -110, 2, 0, Math.PI * 2); ctx.fill();
+
+      // Burbujitas de pensamiento
+      [{ dx: -26, dy: -118, r: 3 }, { dx: -36, dy: -131, r: 4.5 }, { dx: -49, dy: -146, r: 6 }].forEach((b, idx) => {
+        const latido = 1 + Math.sin(tiempoNavidad * 2 - idx * 0.7) * 0.15;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+        ctx.strokeStyle = "rgba(220, 38, 38, 0.6)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(sx + b.dx, b.dy, b.r * latido, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+
+      // Fórmulas navideñas que flotan hacia el cielo
+      temporizadorNavidad++;
+      if (temporizadorNavidad > 110) {
+        temporizadorNavidad = 0;
+        pensamientosNavidad.push({
+          texto: formulasNavidad[indiceFormulaNavidad],
+          x: sx - 70, y: -172,
+          vx: -0.3 - Math.random() * 0.3,
+          vy: -0.4 - Math.random() * 0.25,
+          vida: 0, maxVida: 250, semilla: Math.random() * 10
+        });
+        indiceFormulaNavidad = (indiceFormulaNavidad + 1) % formulasNavidad.length;
+      }
+
+      for (let i = pensamientosNavidad.length - 1; i >= 0; i--) {
+        const p = pensamientosNavidad[i];
+        p.vida++;
+        p.x += p.vx + Math.sin(p.vida * 0.04 + p.semilla) * 0.25;
+        p.y += p.vy;
+
+        let alpha = 1;
+        if (p.vida < 30) alpha = p.vida / 30;
+        else if (p.vida > p.maxVida - 50) alpha = (p.maxVida - p.vida) / 50;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.font = "bold 14px 'Fredoka', sans-serif";
+        const anchoNube = ctx.measureText(p.texto).width + 28;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 2;
+        ctx.shadowColor = "rgba(253, 224, 71, 0.8)";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.roundRect(p.x - anchoNube / 2, p.y - 15, anchoNube, 30, 15);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#7f1d1d";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(p.texto, p.x, p.y + 1);
+        ctx.restore();
+
+        if (p.vida >= p.maxVida) pensamientosNavidad.splice(i, 1);
+      }
+
+      ctx.restore();
+    }
+
+    function dibujarNieve(W, H) {
+      ctx.save();
+      copos.forEach((c, i) => {
+        c.fase += 0.02;
+        c.y += c.vy;
+        c.x += Math.sin(c.fase) * c.amplitud;
+        if (c.y > H + 20) { copos[i] = nuevoCopo(false); return; }
+        if (c.x > W + 20) c.x = -20; else if (c.x < -20) c.x = W + 20;
+
+        ctx.globalAlpha = c.alpha;
+        if (c.simbolo) {
+          c.rot += c.vrot;
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.fillStyle = c.color;
+          ctx.shadowColor = "rgba(30, 58, 138, 0.6)";
+          ctx.shadowBlur = 4;
+          ctx.font = `bold ${c.tam}px 'Fredoka', sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(c.simbolo, 0, 0);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(c.x, c.y, c.radio, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+      ctx.restore();
+    }
+
+    function animarEscenaNavidad() {
+      tiempoNavidad += 0.03;
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Luna llena con halo
+      const lunaX = Math.min(140, W * 0.14);
+      const lunaY = 105;
+      const halo = ctx.createRadialGradient(lunaX, lunaY, 20, lunaX, lunaY, 110);
+      halo.addColorStop(0, "rgba(254, 249, 195, 0.45)");
+      halo.addColorStop(1, "rgba(254, 249, 195, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(lunaX, lunaY, 110, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fefce8";
+      ctx.beginPath(); ctx.arc(lunaX, lunaY, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(202, 138, 4, 0.13)";
+      [[-10, -8, 7], [9, 6, 9], [-6, 14, 4], [12, -12, 4]].forEach(([dx, dy, r]) => {
+        ctx.beginPath(); ctx.arc(lunaX + dx, lunaY + dy, r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 2. Cielo nocturno: estrellas brillantes que titilan
+      estrellas.forEach(e => {
+        e.alpha += e.cambioAlpha;
+        if (e.alpha <= 0.15 || e.alpha >= 1) e.cambioAlpha *= -1;
+        if (e.y > H * 0.8) return;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.15, Math.min(1, e.alpha));
+        ctx.fillStyle = e.color;
+        if (e.radio > 1.6) { ctx.shadowColor = e.color; ctx.shadowBlur = e.radio * 4; }
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.radio, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+
+      // Estrella fugaz de vez en cuando
+      if (!estrellaFugaz && Math.random() < 0.004) {
+        estrellaFugaz = {
+          x: Math.random() * W * 0.8,
+          y: Math.random() * H * 0.35,
+          largo: 70, vel: 7, alpha: 1
+        };
+      }
+      if (estrellaFugaz) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${estrellaFugaz.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(estrellaFugaz.x, estrellaFugaz.y);
+        ctx.lineTo(estrellaFugaz.x - estrellaFugaz.largo, estrellaFugaz.y - estrellaFugaz.largo * 0.5);
+        ctx.stroke();
+        ctx.restore();
+        estrellaFugaz.x += estrellaFugaz.vel;
+        estrellaFugaz.y += estrellaFugaz.vel * 0.5;
+        estrellaFugaz.alpha -= 0.02;
+        if (estrellaFugaz.alpha <= 0) estrellaFugaz = null;
+      }
+
+      // 3. Trineo volando de vez en cuando
+      actualizarYDibujarTrineo(W);
+
+      // 4. Colinas nevadas iluminadas por la luna
+      ctx.fillStyle = "#24385a";
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.quadraticCurveTo(W * 0.3, H - 150, W * 0.65, H - 50);
+      ctx.quadraticCurveTo(W * 0.85, H - 110, W, H - 60);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+
+      const gradNieve = ctx.createLinearGradient(0, H - 120, 0, H);
+      gradNieve.addColorStop(0, "#9fb4d1");
+      gradNieve.addColorStop(1, "#3c5578");
+      ctx.fillStyle = gradNieve;
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.quadraticCurveTo(W * 0.25, H - 60, W * 0.55, H - 85);
+      ctx.quadraticCurveTo(W * 0.82, H - 115, W, H - 75);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+      // Brillo de luna sobre el borde de la nieve
+      ctx.strokeStyle = "rgba(226, 236, 250, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.quadraticCurveTo(W * 0.25, H - 60, W * 0.55, H - 85);
+      ctx.quadraticCurveTo(W * 0.82, H - 115, W, H - 75);
+      ctx.stroke();
+
+      // 5. Árbol, regalos y muñeco de nieve
+      dibujarArbolYMunieco(W, H);
+
+      // 6. Nieve cayendo (con algunos símbolos matemáticos)
+      dibujarNieve(W, H);
+    }
+
     function animarFondo() {
-      if (document.body.classList.contains("modo-nocturno")) {
+      if (temaVisual === "navidad") {
+        // Modo Navidad: nieve, luna, trineo, árbol y muñeco de nieve
+        animarEscenaNavidad();
+      } else if (document.body.classList.contains("modo-nocturno")) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         // 1. Dibujar y mover cada estrella
@@ -1545,24 +2314,84 @@
     };
 
     // =========================================================
-    // ALTERNAR DÍA / NOCHE
+    // ELEGIR TEMA: DÍA / NOCHE / NAVIDAD
     // =========================================================
-    function alternarTema() {
-      document.body.classList.toggle("modo-nocturno");
-      const esNocturno = document.body.classList.contains("modo-nocturno");
-      if (esNocturno) {
-        btnTema.innerHTML = "☀️ Modo Día";
-        localStorage.setItem("temaPreferido", "nocturno");
-      } else {
-        btnTema.innerHTML = "🌙 Modo Nocturno";
-        localStorage.setItem("temaPreferido", "dia");
+    const guirnalda = document.getElementById("guirnalda");
+    const tituloPrincipal = document.getElementById("tituloPrincipal");
+    const subtituloPrincipal = document.getElementById("subtituloPrincipal");
+    const cuentaNavidad = document.getElementById("cuentaNavidad");
+    const textosCabecera = {
+      normal: {
+        titulo: tituloPrincipal.textContent,
+        subtitulo: subtituloPrincipal.textContent
+      },
+      navidad: {
+        titulo: "🎄 Mundo Matemático Navideño 🎁",
+        subtitulo: "¡Feliz Navidad! Elige tu grado y tu curso para jugar y practicar 🎅"
+      }
+    };
+
+    // Guirnalda de focos de colores en el borde superior del encabezado
+    function colocarGuirnalda() {
+      guirnalda.innerHTML = "";
+      const separacion = 46;
+      const ancho = document.querySelector("header").clientWidth || window.innerWidth;
+      const cantidad = Math.floor(ancho / separacion);
+      for (let i = 0; i < cantidad; i++) {
+        const foco = document.createElement("span");
+        foco.className = "foco";
+        foco.style.left = (i * separacion + separacion / 2) + "px";
+        foco.style.animationDelay = ((i % 3) * 0.45) + "s";
+        guirnalda.appendChild(foco);
       }
     }
 
-    if (localStorage.getItem("temaPreferido") === "nocturno") {
-      document.body.classList.add("modo-nocturno");
-      btnTema.innerHTML = "☀️ Modo Día";
+    // Cuenta regresiva: ¿cuántos días faltan para Navidad?
+    function textoCuentaNavidad() {
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mes = hoy.getMonth();
+      const dia = hoy.getDate();
+      if (mes === 11 && dia === 25) return "🎅 ¡Hoy es Navidad! ¡Feliz Navidad!";
+      if (mes === 11 && dia === 24) return "🌟 ¡Esta noche es Nochebuena!";
+      if (mes === 11 && dia > 25) return "🎆 ¡Feliz Navidad y próspero Año Nuevo!";
+      const hoySinHora = new Date(anio, mes, dia);
+      const navidad = new Date(anio, 11, 25);
+      const dias = Math.round((navidad - hoySinHora) / 86400000);
+      return dias === 1 ? "⏳ ¡Falta 1 día para Navidad!" : `⏳ ¡Faltan ${dias} días para Navidad!`;
     }
+
+    function aplicarTema(tema, guardar = true) {
+      if (!["dia", "nocturno", "navidad"].includes(tema)) tema = "dia";
+      temaVisual = tema;
+
+      document.body.classList.toggle("modo-nocturno", tema === "nocturno");
+      document.body.classList.toggle("modo-navidad", tema === "navidad");
+
+      botonesTema.forEach(boton => {
+        const activo = boton.dataset.tema === tema;
+        boton.classList.toggle("activo", activo);
+        boton.setAttribute("aria-pressed", activo ? "true" : "false");
+      });
+
+      const textos = tema === "navidad" ? textosCabecera.navidad : textosCabecera.normal;
+      tituloPrincipal.textContent = textos.titulo;
+      subtituloPrincipal.textContent = textos.subtitulo;
+      cuentaNavidad.textContent = tema === "navidad" ? textoCuentaNavidad() : "";
+
+      if (tema === "navidad") colocarGuirnalda();
+
+      // En la pantalla de inicio, actualiza los íconos de los grados
+      if (cursoActual === null) mostrarGradosYCursos();
+
+      if (guardar) {
+        try { localStorage.setItem("temaPreferido", tema); } catch (e) {}
+      }
+    }
+
+    let temaGuardado = "dia";
+    try { temaGuardado = localStorage.getItem("temaPreferido") || "dia"; } catch (e) {}
+    aplicarTema(temaGuardado, false);
 
     // 1. PANTALLA PRINCIPAL: Muestra 4to, 5to y 6to CON SUS 4 CURSOS ADENTRO
     function mostrarGradosYCursos() {
@@ -1595,7 +2424,7 @@
 
         tarjetaGrado.innerHTML = `
           <div class="cabecera-grado">
-            <div class="icono-circulo">${info.icono}</div>
+            <div class="icono-circulo">${temaVisual === "navidad" ? info.iconoNavidad : info.icono}</div>
             <h2>${grado}</h2>
             <p class="descripcion-grado">${info.descripcion}</p>
           </div>
