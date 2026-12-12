@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fracciones y decimales</title>
+<meta name="claude:search" content="Lecciones interactivas de matemática para primaria sobre fracciones decimales y números decimales: pintar una cuadrícula de cien, valor posicional y lectura de decimales, conversión de fracción a decimal y de decimal a fracción, comparación paso a paso, recta numérica y ordenar. Ejercicios con retroalimentación cuando el alumno falla, ejercicios de la ficha y resultados para el profesor. Estilo espacial neón con estrellas, un cachorro animado como mascota y modo día.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Exo+2:wght@500;600;700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly digital workbook for 9–10 year olds: clear, playful, encouraging
+   IDEA: a squared-paper notebook where every decimal is a group of painted squares and the comma is a little dog tag
+   PICTURE: Comita the puppy wearing a "0,5" tag, and in each lesson a live grid, place-value table, comma machine or number line
+   COLOUR+TYPE: Misión Tiempo look — deep space navy with stars, neon cyan glow, gradient titles, pastel squares, pink comma; Exo 2 + Nunito, Dancing Script signature
+   LAYOUT: sticky header with scrolling lesson nav, one centred column (max 900px), cards stack on phones */
+:root{--bg:#f3f6fb;--grid:rgba(79,70,229,.07);--card:#fff;--ink:#1b2240;--mute:#5b6585;--line:#dfe5f1;--pri:#4f46e5;--head:#1e2a78;--ok:#16a34a;--bad:#e11d48;--gold:#f59e0b;--field:#f7f9fd;--gl:#c9d3e6;--ax:#e11d48;--ay:#2563eb;--f1:#16a34a;--f1f:rgba(34,197,94,.3);--f2:#ea580c;--f2f:rgba(251,146,60,.32);--mir:#7c3aed;--mirf:rgba(139,92,246,.25);color-scheme:light}
+body.night{--bg:#0b1020;--grid:rgba(148,163,255,.06);--card:#141b33;--ink:#e8edff;--mute:#9aa6c8;--line:#27304f;--pri:#8b93ff;--head:#0f1740;--ok:#22c55e;--bad:#fb7185;--gold:#fbbf24;--field:#0f1630;--gl:#2d3a5e;--ax:#fb7185;--ay:#60a5fa;--f1:#22c55e;--f1f:rgba(34,197,94,.25);--f2:#fb923c;--f2f:rgba(251,146,60,.28);--mir:#a78bfa;--mirf:rgba(167,139,250,.25);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:130px}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background-color .3s,color .3s}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.15;margin:0;text-wrap:balance;font-weight:600}
+button{font-family:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.97)}.btn:hover{border-color:var(--pri)}
+.btn-primary{background:var(--pri);border-color:var(--pri);color:#fff}.btn-sec{background:var(--field)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.opt:focus-visible,svg:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(14px,3.4vw,24px);box-shadow:0 6px 24px rgba(30,42,120,.07);margin-bottom:14px}
+input,select{font:700 18px Nunito,sans-serif;min-height:46px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chip{min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink);font:800 14px Nunito,sans-serif;cursor:pointer;padding:6px 12px}
+.chip[aria-pressed=true]{border-color:var(--pri);background:rgba(79,70,229,.13)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 3px;font-weight:inherit}
+.fr>span:first-child{border-bottom:2.5px solid currentColor;padding:0 4px 2px}.fr>span:last-child{padding:2px 4px 0}
+.cm{color:#f43f5e;font-weight:800}
+/* cachorro */
+.pet svg{width:100%;height:100%;display:block;overflow:visible}
+.pet .ex{display:none}
+.pet[data-s=idle] .x-idle,.pet[data-s=happy] .x-happy,.pet[data-s=sad] .x-sad{display:inline}
+.pet .tail{transform-box:fill-box;transform-origin:0% 100%;animation:wag .7s ease-in-out infinite}
+@keyframes wag{50%{transform:rotate(22deg)}}
+.pet .head{transform-box:fill-box;transform-origin:50% 90%;animation:tilt 3.2s ease-in-out infinite}
+@keyframes tilt{50%{transform:rotate(-4deg)}}
+.pet .ear{transform-box:fill-box;transition:transform .3s}.pet .ear-l{transform-origin:85% 10%}.pet .ear-r{transform-origin:15% 10%}
+.pet .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.pet[data-s=happy] svg{animation:jump .45s ease-out 3}@keyframes jump{40%{transform:translateY(-10px)}}
+.pet[data-s=happy] .tail{animation-duration:.18s}
+.pet[data-s=happy] .ear-l{transform:rotate(18deg)}.pet[data-s=happy] .ear-r{transform:rotate(-18deg)}
+.pet[data-s=sad] .tail{animation:none;transform:rotate(70deg)}
+.pet[data-s=sad] .head{animation:none;transform:translateY(3px)}
+.pet[data-s=sad] .ear-l{transform:rotate(-14deg)}.pet[data-s=sad] .ear-r{transform:rotate(14deg)}
+.pet .tear{animation:tear 1s ease-in infinite}@keyframes tear{to{transform:translateY(8px);opacity:0}}
+
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:30;background:var(--head);color:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.hbar{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:9px 14px}
+.logo{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.logo svg{width:40px;height:40px;flex:none}
+.logo b{font:600 18px 'Exo 2',sans-serif;display:block;line-height:1.1}.logo small{color:#c7cdf5;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.rb{width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.rb svg{width:20px;height:20px}.rb:hover{border-color:#fff}
+nav{max-width:900px;margin:0 auto;display:flex;gap:5px;padding:0 8px 10px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;background:rgba(255,255,255,.09);color:#dfe3ff;font:800 13.5px Nunito,sans-serif;padding:8px 12px;border-radius:999px;min-height:40px;cursor:pointer;white-space:nowrap}
+nav button[aria-current=page]{background:#fff;color:#1e2a78}
+main{max-width:900px;margin:0 auto;padding:16px 12px 6px}
+.sig{text-align:center;color:var(--mute);font-size:13px;padding:20px 10px 30px}
+.sig span{font:700 22px 'Dancing Script',cursive;background:linear-gradient(90deg,var(--pri),#ec4899,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:4px;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:14px;font-weight:800;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}.toast.on{opacity:1}
+.ltitle{display:flex;align-items:center;gap:12px;margin:2px 0 12px}.ltitle .n{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font:700 20px 'Exo 2',sans-serif;flex:none}
+.ltitle h2{font-size:clamp(24px,5vw,32px)}
+.theory{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:680px){.theory{grid-template-columns:minmax(0,1fr)}}
+.theory p{margin:0 0 8px;font-size:17px}
+.def{border-left:5px solid var(--pri);background:var(--field);border-radius:12px;padding:10px 14px;font-size:16.5px}
+.rule{font:700 clamp(20px,4.6vw,26px) 'Exo 2',sans-serif;text-align:center;background:var(--field);border:2px dashed var(--line);border-radius:14px;padding:10px;margin:8px 0}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:10px}
+.key{border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--field)}.key>b:first-child{font:600 17px 'Exo 2',sans-serif;display:block;color:var(--pri)}
+.tip{display:flex;align-items:center;gap:10px;margin:8px 0 2px}.tip .pet{width:70px;height:60px;flex:none}
+.say{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;font-weight:700;font-size:15px}
+.say::before{content:"";position:absolute;left:-10px;top:16px;border:8px solid transparent;border-left:0;border-right-color:var(--line)}
+.labg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:720px){.labg{grid-template-columns:minmax(0,1fr)}}
+.ctab{width:100%;border-collapse:separate;border-spacing:0;border:2px solid #1d4ed8;border-radius:14px;overflow:hidden;font:600 16px 'Exo 2',sans-serif}
+.ctab th{background:#1d4ed8;color:#fff;padding:8px;font-weight:600}.ctab td{padding:7px 10px;border-top:1px solid var(--line);white-space:nowrap}.ctab td:first-child{border-right:1px solid var(--line);color:var(--f1)}.ctab td:last-child{color:var(--f2)}
+.ctab .hrule td{background:var(--field);color:var(--ink)!important;text-align:center;white-space:normal}
+.meas{margin-top:10px;display:grid;gap:6px}.meas div{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:700}
+.stat{font-weight:800;min-height:1.6em;margin:8px 0}
+.stat.ok{color:var(--ok)}.stat.no{color:var(--bad)}
+h3.sub{font-size:21px;margin-bottom:6px;color:var(--pri)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-weight:800;font-size:14px;margin-top:6px}.leg i{display:inline-block;width:16px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+</style>
+<header>
+  <div class="hbar">
+    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="4" fill="#fff" opacity=".15"/><g fill="#fde68a"><rect x="9" y="9" width="6" height="30"/></g><g fill="#86efac"><rect x="17" y="9" width="6" height="30"/><rect x="25" y="9" width="6" height="18"/></g><text x="34" y="42" font-family="Exo 2" font-weight="700" font-size="16" fill="#fff">,5</text></svg><div><b>Fracciones y decimales</b><small id="hdrName">Aprende con Comita</small></div></div>
+    <button class="rb" id="sndBtn" aria-label="Sonido"></button><button class="rb" id="modeBtn" aria-label="Modo noche"></button>
+  </div>
+  <nav aria-label="Lecciones"><button data-nav="sInicio" aria-current="page">🏠 Inicio</button><button data-nav="sFrac">🟩 Fracción decimal</button><button data-nav="sLee">🔢 Leer y escribir</button><button data-nav="sConv">🔄 Convertir</button><button data-nav="sComp">⚖️ Comparar</button><button data-nav="sEj">📝 Ejercicios</button><button data-nav="sRes">📊 Resultados</button></nav>
+</header>
+<main>
+<style>
+.start{max-width:540px;margin:22px auto 0}
+.stitle{text-align:center;font-size:clamp(30px,8vw,42px)!important;letter-spacing:.03em}
+.ssub{text-align:center;color:var(--mute);margin:6px 0 10px;font-size:15.5px}
+.spup{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:4px}.spup .pet{width:92px;height:92px;flex:none}.spup .say{font-size:14px}
+.slbl{display:block;color:var(--cy);font-weight:800;margin:14px 0 8px;font-size:15px}
+.start input,.start select{width:100%;min-height:54px;border-radius:16px!important;font-size:17.5px}
+.start select{appearance:none;-webkit-appearance:none;padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322e4ff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:18px!important;cursor:pointer}
+.start option,.start optgroup{background:var(--card);color:var(--ink)}
+.go{width:100%;margin-top:22px;min-height:58px;font-size:20px!important;border-radius:16px!important;letter-spacing:.05em!important}
+.fame{margin-top:20px;border:1.5px solid var(--line);border-radius:18px;padding:14px;background:var(--field)}
+.fame h3{text-align:center;color:var(--gold)!important;font-size:18px;letter-spacing:.04em}
+.fame table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}.fame th{color:var(--mute);text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font-weight:800}
+.fame td{padding:7px 6px;border-bottom:1px solid var(--line)}.fame td:last-child,.fame th:last-child{text-align:right;color:var(--gold);font-weight:800;white-space:nowrap}.fame td.md{color:var(--mute);font-size:12.5px}.fame .empty{text-align:center!important;color:var(--mute)!important;font-weight:600!important}
+.admin{display:block;margin:16px auto 0;background:none;border:1.5px dashed var(--line);color:var(--mute);font:700 14px Nunito,sans-serif;padding:10px 16px;border-radius:12px;cursor:pointer;min-height:44px}.admin:hover{color:var(--gold);border-color:var(--gold)}
+.adminBox{margin-top:12px;border:1.5px solid var(--gold);border-radius:16px;padding:14px;background:var(--field)}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:center;background:linear-gradient(135deg,var(--card),var(--field))}
+@media(max-width:680px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(28px,6vw,40px);font-weight:700}.hero p{margin:8px 0 0;font-size:17px;color:var(--mute)}
+.heroPup{display:flex;align-items:center;gap:10px}.heroPup .pet{width:140px;height:140px;flex:none}
+.say{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;font-weight:700;font-size:15px}
+.say::before{content:"";position:absolute;left:-10px;top:18px;border:8px solid transparent;border-left:0;border-right-color:var(--line)}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.who input{flex:1 1 220px}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.les{display:flex;flex-direction:column;gap:6px;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:15px;cursor:pointer;transition:transform .15s,border-color .15s}
+.les:hover{transform:translateY(-3px);border-color:var(--pri)}
+.les .n{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:700 18px 'Exo 2',sans-serif;color:#fff}
+.les b{font:600 18px 'Exo 2',sans-serif}.les span{color:var(--mute);font-size:14px}.les .st{margin-top:auto;padding-top:4px;font-weight:800;font-size:13px;color:var(--ok)}
+.ltitle{display:flex;align-items:center;gap:12px;margin:2px 0 12px}.ltitle .n{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font:700 20px 'Exo 2',sans-serif;flex:none}.ltitle h2{font-size:clamp(24px,5vw,32px)}
+.theory{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center}@media(max-width:680px){.theory{grid-template-columns:minmax(0,1fr)}}
+.theory p{margin:0 0 8px;font-size:17px}
+.def{border-left:5px solid var(--pri);background:var(--field);border-radius:12px;padding:10px 14px;font-size:16.5px}
+.big{font:700 clamp(26px,6vw,38px) 'Exo 2',sans-serif;text-align:center}
+.ex4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin-top:10px}
+.ex4 button{border:2px solid var(--line);background:#fff1ee;color:#1b2240;border-radius:14px;padding:8px;font:600 19px 'Exo 2',sans-serif;cursor:pointer;min-height:58px}
+body.night .ex4 button{background:#2a1d2a;color:var(--ink)}.ex4 button:hover{border-color:#f43f5e}
+.tip{display:flex;align-items:center;gap:10px;margin:8px 0}.tip .pet{width:76px;height:76px;flex:none}
+h3.sub{font-size:21px;margin-bottom:8px;color:var(--pri)}
+.labg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}@media(max-width:720px){.labg{grid-template-columns:minmax(0,1fr)}}
+.stat{font-weight:800;min-height:1.6em;margin:8px 0}.stat.ok{color:var(--ok)}.stat.no{color:var(--bad)}
+.ctab{width:100%;border-collapse:separate;border-spacing:0;border:2px solid #1d4ed8;border-radius:14px;overflow:hidden;font:600 16px Nunito,sans-serif}
+.ctab th{background:#1d4ed8;color:#fff;padding:8px;font-weight:800;font-size:14px}.ctab td{padding:7px 9px;border-top:1px solid var(--line);vertical-align:middle}
+.ctab td,.ctab td:first-child,.ctab td:last-child{color:var(--ink)}.ctab small{color:var(--mute);font-weight:700}
+.sw{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px;border:1px solid rgba(0,0,0,.2)}
+/* cuadrícula para pintar */
+.paint{width:100%;max-width:330px;height:auto;display:block;margin:0 auto;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.paint rect.c{stroke:#94a3b8;stroke-width:1;fill:var(--card)}
+.paint .grp{fill:none;stroke:#334155;stroke-width:2.2;pointer-events:none}
+.pal{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pal button{width:46px;height:46px;border-radius:12px;border:3px solid transparent;cursor:pointer;font-size:18px}
+.pal button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.08)}
+/* valor posicional */
+.pv{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0;flex-wrap:nowrap}
+.pvc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.pvc small{font-weight:800;font-size:12px;color:var(--mute);text-align:center;line-height:1.1;min-height:2.3em;display:flex;align-items:flex-end}
+.pvc button{width:46px;height:36px;border-radius:10px;border:2px solid var(--line);background:var(--field);color:var(--ink);font-size:16px;cursor:pointer}
+.pvc .dg{width:46px;height:58px;border-radius:12px;border:3px solid var(--pri);display:grid;place-items:center;font:700 32px 'Exo 2',sans-serif;background:var(--card)}
+.pvc.dec .dg{border-color:#f43f5e}
+.pvcomma{font:700 44px 'Exo 2',sans-serif;color:#f43f5e;align-self:center;margin-top:30px}
+.readout{display:grid;gap:8px;margin-top:8px}.readout div{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700}
+.readout b{font:600 20px 'Exo 2',sans-serif}
+/* máquina de la coma */
+.mach{display:flex;justify-content:center;gap:4px;margin:12px 0;flex-wrap:wrap;min-height:64px;align-items:center}
+.mach .d{width:42px;height:56px;border-radius:10px;background:var(--field);border:2px solid var(--line);display:grid;place-items:center;font:700 28px 'Exo 2',sans-serif;transition:all .3s}
+.mach .d.z{border-color:#f59e0b;color:#b45309;background:#fef3c7}
+.mach .d.hl{border-color:var(--pri);transform:translateY(-4px)}
+.mach .c{font:700 40px 'Exo 2',sans-serif;color:#f43f5e;width:14px;text-align:center}
+.zeros{font:700 22px 'Exo 2',sans-serif;text-align:center}.zeros .z0{color:#f59e0b;text-decoration:underline 3px}
+.steps{display:grid;gap:6px;margin-top:8px}.steps div{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:700;animation:fi .35s}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}}
+.inrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font:600 20px 'Exo 2',sans-serif}
+.inrow input{width:6.5em;text-align:center;font:700 20px 'Exo 2',sans-serif}
+.fin2{display:inline-flex;flex-direction:column;align-items:center;gap:4px}.fin2 input{width:5em;text-align:center}.fin2 hr{width:100%;border:0;border-top:3px solid var(--ink);margin:0}
+/* comparar */
+.cmpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:10px}
+.cst{border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--field);text-align:center;animation:fi .35s}
+.cst b{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.cst .nn{font:600 22px 'Exo 2',sans-serif}.cst .nn i{font-style:normal;border:2.5px solid #f43f5e;border-radius:50%;padding:0 6px}
+.cst .sg{font:700 26px 'Exo 2',sans-serif;color:var(--pri)}
+.line{width:100%;height:auto;display:block;cursor:pointer;user-select:none}
+.line text{font:700 13px 'Exo 2',sans-serif;fill:var(--ink)}
+.ord{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ord button{min-width:84px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--field);color:var(--ink);font:600 20px 'Exo 2',sans-serif;cursor:pointer}
+.ord button.ok{border-color:var(--ok);background:rgba(22,163,74,.12);color:var(--ok)}.ord button.no{animation:sh .35s;border-color:var(--bad)}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.slots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.slots span{min-width:76px;min-height:44px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;font:600 18px 'Exo 2',sans-serif}
+.slots span.f{border-style:solid;border-color:var(--ok);color:var(--ok)}
+</style>
+<section id="sInicio">
+  <div class="card start">
+    <h1 class="stitle">🐶 MISIÓN DECIMAL</h1>
+    <p class="ssub">Aprende fracciones y números decimales con Comita y entra al Salón de la Fama</p>
+    <div class="spup"><div class="pet" data-s="idle" id="heroPet"></div><div class="say" id="heroSay">¡Guau! Soy <b>Comita</b>, el cachorro decimal. ¡Mira mi placa: 0,5! Tócame.</div></div>
+    <label class="slbl" for="pName">Nombre y Apellido del Alumno(a):</label>
+    <input id="pName" maxlength="40" autocomplete="off" placeholder="Ej. Sofía Ramírez">
+    <div id="nameErr" style="color:var(--bad);font-weight:700;min-height:1.2em;margin-top:4px"></div>
+    <label class="slbl" for="pMis">Selecciona la Misión:</label>
+    <select id="pMis">
+      <optgroup label="📘 Aprende (lecciones interactivas)"><option value="les:sFrac">🟩 Lección 1: Fracción decimal</option><option value="les:sLee">🔢 Lección 2: Leer y escribir</option><option value="les:sConv">🔄 Lección 3: Convertir</option><option value="les:sComp">⚖️ Lección 4: Comparar y ordenar</option></optgroup>
+      <optgroup label="📝 Practica (suma puntos al Salón de la Fama)"><option value="ej:conv">✏️ Fracción ↔ decimal</option><option value="ej:lect">✏️ Leer y escribir</option><option value="ej:graf">✏️ Cuadrículas y tiras</option><option value="ej:comp">✏️ Comparar y ordenar</option><option value="ej:prob">✏️ Problemas</option><option value="ej:ficha">📄 Ejercicios de las fichas</option><option value="ej:todo">⭐ Evaluación final</option></optgroup>
+    </select>
+    <label class="slbl" for="pDif">Selecciona el Nivel de Dificultad:</label>
+    <select id="pDif"><option value="f">🌱 Fácil (pista visible | 2 intentos)</option><option value="n" selected>☀️ Normal (2 intentos | ×1,5)</option><option value="d">🔥 Difícil (1 intento | ×2)</option></select>
+    <button class="btn btn-primary go" id="goBtn">¡DESPEGAR AHORA!</button>
+    <div class="fame"><h3>🏆 SALÓN DE LA FAMA</h3><table><thead><tr><th>#</th><th>Alumno</th><th>Modo</th><th>Pts</th></tr></thead><tbody id="fameBody"></tbody></table></div>
+    <button class="admin" id="adminBtn">🔒 Admin: Reiniciar Puntajes</button>
+    <div id="adminBox" hidden class="adminBox"><label class="slbl" for="pin" style="margin-top:0">Clave del profesor:</label><input id="pin" type="password" inputmode="numeric" maxlength="15" placeholder="Ingresa la clave…" autocomplete="off"><div id="pinMsg" style="font-weight:700;min-height:1.3em;margin:6px 0"></div><div class="row"><button class="btn btn-primary" id="pinOk">🗑️ Borrar todos los puntajes</button><button class="btn btn-sec" id="pinNo">Cancelar</button></div></div>
+  </div>
+</section>
+
+<section id="sFrac" hidden>
+  <div class="ltitle"><span class="n" style="background:#16a34a">1</span><h2>Fracción decimal y número decimal</h2></div>
+  <div class="card theory">
+    <div><div class="def">Una <b>fracción decimal</b> tiene como denominador una <b>potencia de 10</b>: 10, 100, 1000…<br>Para convertir una fracción a un decimal, el denominador debe ser una potencia de 10.</div>
+      <p style="margin-top:10px">Si divido la unidad en <b>10</b> partes, cada una es un <b>décimo</b> (0,1). En <b>100</b> partes, cada una es un <b>centésimo</b> (0,01). En <b>1000</b>, un <b>milésimo</b> (0,001).</p></div>
+    <div><table class="ctab"><tr><th>Fracción</th><th>Decimal</th><th>Se lee</th></tr><tr><td><span class="fr"><span>1</span><span>10</span></span></td><td class="cm">0,1</td><td>un décimo</td></tr><tr><td><span class="fr"><span>1</span><span>100</span></span></td><td class="cm">0,01</td><td>un centésimo</td></tr><tr><td><span class="fr"><span>1</span><span>1000</span></span></td><td class="cm">0,001</td><td>un milésimo</td></tr></table></div>
+  </div>
+  <div class="card"><h3 class="sub">Pinta la cuadrícula y mira la fracción y el decimal</h3>
+    <div class="labg">
+      <div>
+        <div class="chips" id="pMode"><button class="chip" aria-pressed="false" data-m="d">Décimos (10 tiras)</button><button class="chip" aria-pressed="true" data-m="c">Centésimos (100 cuadraditos)</button></div>
+        <svg class="paint" id="pGrid" viewBox="0 0 304 304" role="img" aria-label="Cuadrícula de 100 cuadraditos: toca o arrastra para pintar"></svg>
+        <div class="pal" id="pPal"></div>
+        <div class="row"><button class="btn btn-sec" id="pClr">🗑 Borrar</button><button class="btn btn-sec" id="pBook">📘 Ejemplo del libro</button></div>
+      </div>
+      <div>
+        <div class="tip"><div class="pet" data-s="idle"></div><div class="say" id="pSay">Elige un color y toca o arrastra sobre la cuadrícula.</div></div>
+        <table class="ctab" id="pTab"></table>
+        <div class="def" style="margin-top:10px" id="pChal"><b>🎯 Reto:</b> <span id="pChalT"></span><div class="row" style="margin-top:8px"><button class="btn btn-primary" id="pChk">Comprobar</button><button class="btn btn-sec" id="pNew">Otro reto</button></div><div class="stat" id="pStat"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sLee" hidden>
+  <div class="ltitle"><span class="n" style="background:#2563eb">2</span><h2>Leer y escribir decimales</h2></div>
+  <div class="card theory">
+    <div><div class="def">Un número decimal tiene una <b>parte entera</b> y una <b>parte decimal</b>, separadas por la <b class="cm">coma decimal</b>.</div>
+      <p style="margin-top:10px">Para leerlo: primero la parte entera seguida de “<b>enteros</b>”, luego la parte decimal con el nombre de su <b>última cifra</b>: décimos, centésimos o milésimos.</p></div>
+    <div><div class="big">4<span class="cm">,</span>7</div><p style="text-align:center;font-weight:800;margin:0">Cuatro enteros con siete décimos</p><div class="big" style="margin-top:8px">0<span class="cm">,</span>34</div><p style="text-align:center;font-weight:800;margin:0">Treinta y cuatro centésimos</p></div>
+  </div>
+  <div class="card"><h3 class="sub">Tabla de valor posicional: sube y baja las cifras</h3>
+    <div class="pv" id="pv"></div>
+    <div class="readout" id="pvOut"></div>
+    <div class="def" style="margin-top:12px"><b>🎯 Reto: forma el número</b><p style="margin:6px 0;font:600 19px 'Exo 2',sans-serif" id="pvChal"></p><div class="row"><button class="btn btn-primary" id="pvChk">Comprobar</button><button class="btn btn-sec" id="pvNew">Otro reto</button></div><div class="stat" id="pvStat"></div></div>
+  </div>
+</section>
+
+<section id="sConv" hidden>
+  <div class="ltitle"><span class="n" style="background:#ea580c">3</span><h2>Convertir fracción ↔ decimal</h2></div>
+  <div class="card">
+    <h3 class="sub">a. De fracción decimal a número decimal</h3>
+    <div class="def">Escribe el numerador tal como es; luego separa con una coma, <b>a partir de la derecha</b>, tantas cifras decimales como <b>ceros tenga el denominador</b>.</div>
+    <div class="ex4" id="fdEx"></div>
+    <div class="row" style="margin-top:12px;justify-content:center;gap:14px"><div class="fin2"><input id="fdN" inputmode="numeric" value="125" aria-label="Numerador"><hr><select id="fdD" aria-label="Denominador"><option>10</option><option selected>100</option><option>1000</option></select></div><button class="btn btn-primary" id="fdGo">⚙️ Convertir</button></div>
+    <div class="zeros" id="fdZ"></div><div class="mach" id="fdM"></div><div class="steps" id="fdS"></div>
+  </div>
+  <div class="card">
+    <h3 class="sub">b. De número decimal a fracción decimal</h3>
+    <div class="def">Escribe como <b>numerador</b> el decimal <b>sin coma</b> y como <b>denominador</b> el 1 seguido de tantos ceros como <b>cifras decimales</b> tenga el número.</div>
+    <div class="ex4" id="dfEx"></div>
+    <div class="row" style="margin-top:12px;justify-content:center"><input id="dfIn" inputmode="decimal" value="17,2" style="width:7em;text-align:center;font:700 22px 'Exo 2',sans-serif" aria-label="Número decimal"><button class="btn btn-primary" id="dfGo">⚙️ Convertir</button></div>
+    <div class="steps" id="dfS"></div>
+  </div>
+  <div class="card">
+    <h3 class="sub">c. Truco: fracciones que se pueden volver decimales</h3>
+    <p style="margin:0 0 8px">Si el denominador no es 10, 100 o 1000, busca un número que lo multiplique hasta llegar a uno de ellos. ¡Multiplica arriba y abajo por el mismo número!</p>
+    <div class="chips" id="eqC"></div><div class="steps" id="eqS"></div>
+  </div>
+</section>
+
+<section id="sComp" hidden>
+  <div class="ltitle"><span class="n" style="background:#7c3aed">4</span><h2>Comparar y ordenar decimales</h2></div>
+  <div class="card theory">
+    <div><div class="def">Primero se comparan las <b>partes enteras</b>. Si son iguales, se comparan las partes decimales empezando por los <b>décimos</b>; si son iguales, los <b>centésimos</b>, y así sucesivamente.</div></div>
+    <div><p style="font:600 20px 'Exo 2',sans-serif;text-align:center;margin:0">45,23 &gt; 45,22<br>17,28 &lt; 17,29<br>25,3 = 25,30<br>0,458 &lt; 0,468</p></div>
+  </div>
+  <div class="card"><h3 class="sub">Comparador paso a paso</h3>
+    <div class="row" style="justify-content:center"><input id="cA" inputmode="decimal" value="3,45" style="width:6em;text-align:center;font:700 22px 'Exo 2',sans-serif" aria-label="Primer número"><span style="font:700 26px 'Exo 2',sans-serif">y</span><input id="cB" inputmode="decimal" value="3,49" style="width:6em;text-align:center;font:700 22px 'Exo 2',sans-serif" aria-label="Segundo número"><button class="btn btn-primary" id="cGo">Comparar</button></div>
+    <div class="cmpg" id="cOut"></div><div class="stat" id="cRes" style="text-align:center;font:600 22px 'Exo 2',sans-serif"></div>
+  </div>
+  <div class="card"><h3 class="sub">Recta numérica</h3>
+    <div class="chips" id="lnMode"><button class="chip" aria-pressed="true" data-m="exp">✋ Explora</button><button class="chip" aria-pressed="false" data-m="put">🎯 Reto: ubica el decimal</button></div>
+    <svg class="line" id="ln" viewBox="0 0 620 120" role="img" aria-label="Recta numérica de 0 a 1"></svg>
+    <div class="tip"><div class="pet" data-s="idle"></div><div class="say" id="lnSay">Toca la recta para ver qué decimal hay en ese lugar.</div></div>
+    <div class="row" id="lnBtns" hidden><button class="btn btn-primary" id="lnNew">Otro decimal</button></div>
+  </div>
+  <div class="card"><h3 class="sub">Reto: ordena los decimales</h3><p style="margin:0;font-weight:800" id="oQ"></p><div class="slots" id="oSlots"></div><div class="ord" id="oBtns"></div><div class="stat" id="oStat"></div><button class="btn btn-sec" id="oNew">🔄 Otros números</button></div>
+</section>
+
+<style>
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.pts{font:700 20px 'Exo 2',sans-serif;color:var(--gold);white-space:nowrap}
+.bar{height:10px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--pri);border-radius:8px;transition:width .4s}
+.qhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.tag{display:inline-block;background:var(--pri);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px}
+.minipup{width:72px;height:72px;flex:none;margin-top:-8px}
+.qtext{font:600 clamp(19px,4.4vw,24px)/1.4 'Exo 2',sans-serif;margin:6px 0 12px}
+.qfig{max-width:330px;margin:0 auto 12px}.qfig svg{width:100%;height:auto;display:block}
+.qtab{margin:0 auto 12px;max-width:420px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--field);color:var(--ink);font:600 19px 'Exo 2',sans-serif;cursor:pointer;padding:6px 10px}
+.opt:hover{border-color:var(--pri)}.opt.good{border-color:var(--ok);color:var(--ok);background:rgba(22,163,74,.1)}.opt.bad{border-color:var(--bad);color:var(--bad);background:rgba(225,29,72,.08)}
+.tin{text-align:center;font:700 20px 'Exo 2',sans-serif;border-color:var(--pri)}.tin.ok{border-color:var(--ok);background:rgba(22,163,74,.1);color:var(--ok)}.tin.no{border-color:var(--bad);background:rgba(225,29,72,.08);color:var(--bad)}
+.hint{margin-top:12px;border-left:4px solid var(--gold);background:rgba(245,158,11,.1);border-radius:10px;padding:8px 12px;font-weight:700}
+.fb{margin-top:12px;border-radius:14px;padding:12px 14px;font-weight:800;border:2px solid}
+.fb.ok{border-color:var(--ok);color:var(--ok);background:rgba(22,163,74,.08)}.fb.no{border-color:var(--bad);color:var(--bad);background:rgba(225,29,72,.06)}.fb.try{border-color:var(--gold);color:#b45309;background:rgba(245,158,11,.1)}
+body.night .fb.try{color:var(--gold)}
+.fb .exp{color:var(--ink);font-weight:600;margin-top:6px;line-height:1.75}
+.qact{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.qact .btn{flex:1 1 150px}
+.fin{text-align:center}.fin .score{font:700 52px 'Exo 2',sans-serif;color:var(--pri)}
+.stars{color:var(--gold);letter-spacing:2px;font-size:20px}.stars .off{color:var(--line)}
+.rev{text-align:left;display:grid;gap:6px;margin:14px 0}.rev div{display:flex;gap:10px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
+.rtab{width:100%;border-collapse:collapse;font-size:16px}.rtab th{text-align:left;color:var(--mute);font-size:14px;padding:8px;border-bottom:2px solid var(--line)}.rtab td{padding:10px 8px;border-bottom:1px solid var(--line)}.rtab td.r{text-align:right;font-weight:800;white-space:nowrap}
+.copybox{width:100%;min-height:170px;font:600 14px ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink);padding:10px;margin-top:10px}
+</style>
+<section id="sEj" hidden>
+  <div class="ltitle"><span class="n" style="background:#db2777">5</span><h2>Ejercicios</h2></div>
+  <div class="card" id="ejPick"><p style="margin:0 0 10px;font-weight:700">Elige un tema. Si te equivocas, Comita te explica qué pasó y tienes un segundo intento.</p><div class="lessons" id="ejCats"></div></div>
+  <div id="ejRun" hidden>
+    <div class="qtop"><button class="btn btn-sec" id="qExit">← Temas</button><div style="flex:1"><b id="qCat" style="font:600 18px 'Exo 2',sans-serif"></b><div class="muted" style="font-weight:700;font-size:14px" id="qCount"></div></div><div class="pts">⭐ <span id="qPts">0</span></div></div>
+    <div class="bar"><i id="qBar" style="width:0"></i></div>
+    <div class="card" id="qCard" aria-live="polite"></div>
+  </div>
+  <div class="card fin" id="ejFin" hidden></div>
+</section>
+
+<section id="sRes" hidden>
+  <div class="ltitle"><span class="n" style="background:#475569">📊</span><h2>Mis resultados</h2></div>
+  <div class="card"><p class="muted" style="margin:0 0 10px;font-weight:700" id="resWho"></p>
+    <div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Actividad</th><th>Estrellas</th><th style="text-align:right">Mejor</th></tr></thead><tbody id="resBody"></tbody></table></div>
+    <div class="row" style="margin-top:14px"><button class="btn btn-primary" id="copyRes">📋 Copiar resultados para el profesor</button><button class="btn btn-sec" id="resetRes">Borrar mi progreso</button></div>
+    <div id="copyWrap" hidden><p class="muted" style="margin:10px 0 0">Selecciona el texto y cópialo:</p><textarea class="copybox" id="copyTxt" readonly></textarea></div>
+  </div>
+</section>
+
+</main>
+<div class="sig">✨ Diseñado por: <span>Prof. Jhon Dewis</span></div>
+<div class="toast" id="toast"></div>
+<style>
+/* ===== Estilo "Misión Tiempo": espacio neón (por defecto) y modo día ===== */
+:root{--bg:#050a18;--card:#0a1226;--ink:#e6f1ff;--mute:#8ea3c7;--line:#1f2d4d;--pri:#22e4ff;--head:rgba(5,10,24,.82);--ok:#2ee6a6;--bad:#ff4d6d;--gold:#ffd54a;--field:#070e20;--gl:#2b3d63;--cy:#22e4ff;--pink:#ff6b9a;--glow:0 0 26px rgba(34,228,255,.28),inset 0 0 0 1px rgba(34,228,255,.18);color-scheme:dark}
+body.day{--bg:#e8f2ff;--card:#ffffff;--ink:#10213f;--mute:#52607d;--line:#cddcf2;--pri:#0891b2;--head:rgba(12,26,56,.94);--ok:#059669;--bad:#e11d48;--gold:#b7791f;--field:#f4f8ff;--gl:#c3cfe4;--cy:#0891b2;--pink:#e11d48;--glow:0 10px 30px rgba(8,145,178,.18);color-scheme:light}
+body{background:var(--bg)!important;background-image:none!important}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1,h2,h3{font-family:'Exo 2',Nunito,sans-serif!important;font-weight:700!important}
+.card{border:2px solid var(--cy)!important;box-shadow:var(--glow)!important;border-radius:24px!important;background:var(--card)!important}
+header{background:var(--head)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:2px solid var(--cy);box-shadow:0 0 22px rgba(34,228,255,.25)!important}
+nav button{background:rgba(255,255,255,.06)!important;border:1.5px solid rgba(34,228,255,.28)!important;color:#dfe9ff!important}
+nav button[aria-current=page]{background:linear-gradient(90deg,#08e8ff,#4facfe)!important;color:#04111f!important;border-color:transparent!important;box-shadow:0 0 14px rgba(8,232,255,.5)}
+.rb{border-color:var(--cy)!important;box-shadow:0 0 12px rgba(34,228,255,.3)}
+.hero h1,.ltitle h2{background:linear-gradient(90deg,#3ab7ff,#2ee6a6);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.01em}
+body.day .hero h1,body.day .ltitle h2{background-image:linear-gradient(90deg,#0369a1,#059669)}
+.ltitle .n,.les .n{box-shadow:0 0 16px rgba(34,228,255,.35)}
+h3.sub{color:var(--cy)!important}
+.btn{font-family:'Exo 2',Nunito,sans-serif!important;letter-spacing:.02em}
+.btn-primary{background:linear-gradient(135deg,#08e8ff,#4facfe)!important;border:0!important;color:#04111f!important;box-shadow:0 4px 18px rgba(8,232,255,.4)}
+.btn-sec,.chip{background:var(--field)!important;border-color:var(--line)!important;color:var(--ink)!important}
+.btn-sec:hover,.chip:hover{border-color:var(--cy)!important}
+.chip[aria-pressed=true]{border-color:var(--cy)!important;background:rgba(34,228,255,.14)!important;box-shadow:0 0 12px rgba(34,228,255,.3)}
+.les{border:2px solid var(--line)!important;background:var(--field)!important}.les:hover{border-color:var(--cy)!important;box-shadow:0 0 18px rgba(34,228,255,.3)}
+.def{border-left-color:var(--cy)!important;background:var(--field)!important}
+.say{background:var(--field)!important;border-color:var(--cy)!important}.say::before{border-right-color:var(--cy)!important}
+.ctab{border-color:var(--cy)!important;box-shadow:0 0 16px rgba(34,228,255,.15)}.ctab th{background:linear-gradient(90deg,#0e7490,#1d4ed8)!important;color:#fff!important}
+input,select{background:var(--field)!important;color:var(--ink)!important;border-color:var(--line)!important}
+input:focus,select:focus{border-color:var(--cy)!important;box-shadow:0 0 12px rgba(34,228,255,.35)}
+.tin{border-color:var(--cy)!important}.tin.ok{border-color:var(--ok)!important;color:var(--ok)!important;background:rgba(46,230,166,.12)!important}.tin.no{border-color:var(--bad)!important;color:var(--bad)!important;background:rgba(255,77,109,.1)!important}
+.cm{color:var(--pink)!important}
+.tag{background:linear-gradient(90deg,#08e8ff,#4facfe)!important;color:#04111f!important}
+.bar{background:var(--line)!important}.bar i{background:linear-gradient(90deg,#2ee6a6,#22e4ff)!important;box-shadow:0 0 10px rgba(34,228,255,.6)}
+.pts,.stars{color:var(--gold)!important}.stars .off{color:var(--line)!important}
+.ex4 button{background:var(--field)!important;color:var(--ink)!important;border-color:var(--line)!important}.ex4 button:hover{border-color:var(--cy)!important;box-shadow:0 0 14px rgba(34,228,255,.3)}
+.paint rect.c{stroke:var(--gl)!important}.paint .grp{stroke:var(--cy)!important}
+.pvc .dg{background:var(--field)!important;border-color:var(--cy)!important;box-shadow:0 0 12px rgba(34,228,255,.3)}.pvc.dec .dg{border-color:var(--pink)!important;box-shadow:0 0 12px rgba(255,107,154,.35)}
+.pvc button{background:var(--field)!important;border-color:var(--line)!important;color:var(--ink)!important}.pvcomma,.mach .c{color:var(--pink)!important}
+.mach .d{background:var(--field)!important;border-color:var(--line)!important}.mach .d.hl{border-color:var(--cy)!important;box-shadow:0 0 12px rgba(34,228,255,.4)}
+.mach .d.z{background:rgba(255,213,74,.15)!important;color:var(--gold)!important;border-color:var(--gold)!important}
+.steps div,.readout div,.cst,.rev div{background:var(--field)!important;border-color:var(--line)!important}
+.cst .sg{color:var(--cy)!important}.cst .nn i{border-color:var(--pink)!important}
+.opt{background:var(--field)!important;border-color:var(--line)!important;color:var(--ink)!important}.opt:hover{border-color:var(--cy)!important}
+.opt.good{border-color:var(--ok)!important;color:var(--ok)!important;background:rgba(46,230,166,.12)!important}.opt.bad{border-color:var(--bad)!important;color:var(--bad)!important;background:rgba(255,77,109,.1)!important}
+.ord button{background:var(--field)!important;border-color:var(--line)!important;color:var(--ink)!important}.ord button.ok{border-color:var(--ok)!important;color:var(--ok)!important}.ord button.no{border-color:var(--bad)!important}
+.slots span{border-color:var(--line)!important}.slots span.f{border-color:var(--ok)!important;color:var(--ok)!important}
+.hint{background:rgba(255,213,74,.1)!important;border-left-color:var(--gold)!important}
+.fb.try{color:var(--gold)!important;border-color:var(--gold)!important;background:rgba(255,213,74,.08)!important}
+.fb.ok{color:var(--ok)!important;border-color:var(--ok)!important}.fb.no{color:var(--bad)!important;border-color:var(--bad)!important}
+.toast{background:linear-gradient(90deg,#08e8ff,#4facfe)!important;color:#04111f!important}
+.sig span{background:linear-gradient(90deg,#22e4ff,#ffd54a,#ff7ab6)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.rtab td,.rtab th{border-color:var(--line)!important}
+
+body.bare header{position:absolute;top:0;right:0;left:auto;background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.bare .logo,body.bare nav{display:none!important}
+body.bare main{padding-top:56px}
+
+.ctab td{white-space:normal!important}.ctab small{font-size:12.5px;line-height:1.25;display:block}
+</style>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=h=>String(h).replace(/<br\s*\/?>/g,' ').replace(/<span class="fr"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g,'$1/$2').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)}
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+
+/* ---------- sonido y tema ---------- */
+let muted=store.get('fd-mute')==='1',AC=null;
+function tone(type,f1,f2,dur,g,delay=0){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+delay,o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2!==f1)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+const SFX={click(){tone('sine',600,820,.06,.07)},pop(){tone('triangle',520,780,.08,.07)},ok(){tone('triangle',660,660,.1,.12);tone('triangle',880,990,.16,.12,.09)},bad(){tone('sawtooth',260,150,.22,.07)},win(){[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,.18,.12,i*.1))},bark(){tone('square',520,380,.09,.06);tone('square',560,400,.09,.06,.14)},hint(){tone('sine',880,660,.15,.06)}};
+function paintSnd(){$('#sndBtn').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'}</svg>`;$('#sndBtn').setAttribute('aria-pressed',String(!muted))}
+$('#sndBtn').addEventListener('click',()=>{muted=!muted;store.set('fd-mute',muted?'1':'0');paintSnd();SFX.click()});paintSnd();
+function paintMode(){const n=!document.body.classList.contains('day');$('#modeBtn').innerHTML=n?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';$('#modeBtn').setAttribute('aria-label',n?'Modo día':'Modo noche')}
+if(store.get('fd-day')==='1')document.body.classList.add('day');
+$('#modeBtn').addEventListener('click',()=>{const d=document.body.classList.toggle('day');store.set('fd-day',d?'1':'0');paintMode();SFX.click()});paintMode();
+/* estrellas */
+{const cv=document.createElement('canvas');cv.id='stars';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);const cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;let ST=[];
+ const sz=()=>{const r=devicePixelRatio||1;cv.width=innerWidth*r;cv.height=innerHeight*r;ST=Array.from({length:Math.round(innerWidth*innerHeight/4500)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*1.4+.3)*r,p:Math.random()*6,v:(Math.random()*.15+.03)*r}))};
+ const dr=t=>{cx.clearRect(0,0,cv.width,cv.height);const day=document.body.classList.contains('day');cx.fillStyle=day?'#7aa7d8':'#cfe6ff';for(const s of ST){cx.globalAlpha=(day?.3:.55)+.4*Math.sin(t/900+s.p);cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill();if(!still){s.y+=s.v;if(s.y>cv.height)s.y=0}}if(!still)requestAnimationFrame(dr)};
+ addEventListener('resize',sz);sz();requestAnimationFrame(dr)}
+
+/* ---------- Comita, el cachorro ---------- */
+const PUP=`<svg viewBox="0 0 120 120"><g class="tail"><path d="M84 97 q19 -4 21 -25" stroke="#c8915a" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+<ellipse cx="60" cy="96" rx="27" ry="19" fill="#f1c48d"/><ellipse cx="60" cy="101" rx="14" ry="12" fill="#fff1dc"/>
+<ellipse cx="47" cy="112" rx="9" ry="5.5" fill="#f1c48d"/><ellipse cx="73" cy="112" rx="9" ry="5.5" fill="#f1c48d"/><path d="M44 110.5 v3 M47 110.5 v3.5 M50 110.5 v3 M70 110.5 v3 M73 110.5 v3.5 M76 110.5 v3" stroke="#c8915a" stroke-width="1.2" stroke-linecap="round"/>
+<g class="head"><g class="ear ear-l"><path d="M37 31 q-19 3 -15 33 q4 8 12 2 q0 -18 8 -29 z" fill="#8b5a2b"/></g><g class="ear ear-r"><path d="M83 31 q19 3 15 33 q-4 8 -12 2 q0 -18 -8 -29 z" fill="#8b5a2b"/></g>
+<ellipse cx="60" cy="52" rx="30" ry="27" fill="#f1c48d"/><ellipse cx="72" cy="46" rx="10" ry="9" fill="#d9a66b"/><ellipse cx="60" cy="64" rx="15" ry="11" fill="#fff1dc"/><ellipse cx="60" cy="58" rx="5.5" ry="4" fill="#3b2314"/><circle cx="58" cy="57" r="1.3" fill="#fff"/>
+<g class="ex x-idle"><g class="eyes"><circle cx="48" cy="47" r="4.6" fill="#2b1a10"/><circle cx="72" cy="47" r="4.6" fill="#2b1a10"/><circle cx="49.5" cy="45.5" r="1.5" fill="#fff"/><circle cx="73.5" cy="45.5" r="1.5" fill="#fff"/></g><path d="M54 65 q3 4 6 0 q3 4 6 0" stroke="#3b2314" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>
+<g class="ex x-happy"><path d="M43 48 q5 -6 10 0 M67 48 q5 -6 10 0" stroke="#2b1a10" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M52 64 q8 10 16 0 z" fill="#7a2e1e"/><path d="M56 67 q4 12 8 0 z" fill="#fb7185"/><circle cx="40" cy="58" r="4" fill="#fb7185" opacity=".45"/><circle cx="80" cy="58" r="4" fill="#fb7185" opacity=".45"/><path d="M12 22 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3z" fill="#fbbf24"/><path d="M102 16 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2z" fill="#fbbf24"/></g>
+<g class="ex x-sad"><circle cx="48" cy="48" r="6" fill="#2b1a10"/><circle cx="72" cy="48" r="6" fill="#2b1a10"/><circle cx="50" cy="46" r="2.4" fill="#fff"/><circle cx="74" cy="46" r="2.4" fill="#fff"/><circle cx="46.5" cy="50.5" r="1.1" fill="#fff"/><circle cx="70.5" cy="50.5" r="1.1" fill="#fff"/><path d="M41 37 l12 4 M79 37 l-12 4" stroke="#8b5a2b" stroke-width="2.4" stroke-linecap="round"/><path d="M54 69 q6 -5 12 0" stroke="#3b2314" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="tear" d="M43 55 q-3 5 0 7 q3 -2 0 -7z" fill="#7dd3fc"/></g></g>
+<path d="M39 77 q21 10 42 0" stroke="#ef4444" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="87" r="8.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/><text x="60" y="90.5" text-anchor="middle" font-family="'Exo 2',sans-serif" font-weight="700" font-size="8.5" fill="#7c2d12">0,5</text></svg>`;
+function mountPets(){$$('.pet').forEach(p=>{if(!p.firstChild)p.innerHTML=PUP})}mountPets();
+let petT;function pet(s,ms=1900){$$('.pet').forEach(p=>p.dataset.s=s);clearTimeout(petT);petT=setTimeout(()=>$$('.pet').forEach(p=>p.dataset.s='idle'),ms)}
+const FACTS=['¡Mi placa dice 0,5: es la mitad, igual que 5/10!','0,5 y 0,50 valen lo mismo: los ceros a la derecha no cambian el valor.','En la fracción decimal, el denominador es 10, 100, 1000…','La coma decimal separa los enteros de los decimales.','0,1 es un décimo y 0,01 es un centésimo.','Para comparar, empieza siempre por la parte entera.'];
+$('#heroPet').addEventListener('click',()=>{SFX.bark();pet('happy');$('#heroSay').textContent='¡Guau! '+pick(FACTS)});
+
+/* ---------- números decimales ---------- */
+const toNum=s=>{const t=String(s).trim().replace(/\s/g,'').replace(',','.');return t===''||!/^-?\d*\.?\d+$|^\d+\.$/.test(t)?NaN:Number(t)};
+function f2d(n,d){const k=String(d).length-1;let s=String(n);if(!k)return s;s=s.padStart(k+1,'0');return s.slice(0,s.length-k)+','+s.slice(-k)}
+function d2f(s){const[i,f='']=String(s).replace('.',',').split(',');return[Number(i+f),10**f.length]}
+const UN=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+const TE=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'],CE=['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+const ap=s=>s.replace(/veintiuno$/,'veintiún').replace(/uno$/,'un');
+function w(n){if(n<30)return UN[n];if(n<100)return TE[Math.floor(n/10)]+(n%10?' y '+UN[n%10]:'');if(n===100)return'cien';if(n<1000)return CE[Math.floor(n/100)]+(n%100?' '+w(n%100):'');const m=Math.floor(n/1000),r=n%1000;return(m===1?'mil':ap(w(m))+' mil')+(r?' '+w(r):'')}
+const UNIT=['','décimo','centésimo','milésimo','diezmilésimo'];
+function readDec(s){const[i,f='']=String(s).split(','),I=Number(i),F=Number(f||0),k=f.length;let r='';
+  if(I>0||!F)r=ap(w(I))+(I===1?' entero':' enteros');if(F){const p=ap(w(F))+' '+UNIT[k]+(F===1?'':'s');r=I>0?r+' con '+p:p}return r.charAt(0).toUpperCase()+r.slice(1)}
+const cleanD=s=>{let[i,f='']=String(s).replace('.',',').split(',');i=String(Number(i||0));f=f.replace(/0+$/,'');return f?i+','+f:i};
+/* cuadrícula estática */
+function gridSVG(n,col='#86efac',extra=[]){let s='';for(let c=0;c<10;c++)for(let r=0;r<10;r++){const i=c*10+r;let f=i<n?col:'var(--card)';for(const[a,b,cc]of extra)if(i>=a&&i<b)f=cc;s+=`<rect x="${2+c*30}" y="${2+r*30}" width="30" height="30" fill="${f}" stroke="var(--gl)"/>`}return`<svg viewBox="0 0 304 304" role="img" aria-label="Cuadrícula de 100 con ${n} pintados">${s}<rect x="2" y="2" width="300" height="300" fill="none" stroke="var(--cy)" stroke-width="2.5"/></svg>`}
+function stripSVG(n,col='#93c5fd'){let s='';for(let c=0;c<10;c++)s+=`<rect x="${2+c*36}" y="2" width="36" height="${c<0?0:46}" fill="${c<n?col:'var(--card)'}" stroke="var(--cy)" stroke-width="1.5"/>`;return`<svg viewBox="0 0 364 50" role="img" aria-label="Tira de 10 partes con ${n} pintadas">${s}</svg>`}
+
+/* ---------- progreso y navegación ---------- */
+const KEY='fd-data';let D=(()=>{try{return JSON.parse(store.get(KEY))||{}}catch(e){return{}}})();D.done=D.done||{};D.best=D.best||{};D.ch=D.ch||{};
+const save=()=>store.set(KEY,JSON.stringify(D));
+function markDone(k,ok){D.done[k]=true;if(ok!==undefined){const c=D.ch[k]||{ok:0,n:0};c.n++;if(ok)c.ok++;D.ch[k]=c}save()}
+const SCR=['sInicio','sFrac','sLee','sConv','sComp','sEj','sRes'];
+function show(id){SCR.forEach(s=>$('#'+s).hidden=s!==id);$$('nav [data-nav]').forEach(b=>{if(b.dataset.nav===id){b.setAttribute('aria-current','page');b.scrollIntoView({inline:'center',block:'nearest'})}else b.removeAttribute('aria-current')});scrollTo({top:0});document.body.classList.toggle('bare',id==='sInicio');
+  if(id==='sInicio')renderHome();if(id==='sRes')renderRes();if(id==='sEj'&&!Q.run)ejHome()}
+$$('nav [data-nav]').forEach(b=>b.addEventListener('click',()=>{SFX.click();show(b.dataset.nav)}));
+const LES=[{id:'sFrac',k:'frac',t:'Fracción decimal'},{id:'sLee',k:'lee',t:'Leer y escribir decimales'},{id:'sConv',k:'conv',t:'Convertir fracción ↔ decimal'},{id:'sComp',k:'comp',t:'Comparar y ordenar'}];
+const DIFS={f:{n:'Fácil',x:1,tries:2,hint:'show'},n:{n:'Normal',x:1.5,tries:2,hint:'btn'},d:{n:'Difícil',x:2,tries:1,hint:'none'}};
+const ADMIN_PIN='314159',FAME='fd-fame';
+const getFame=()=>{try{return JSON.parse(store.get(FAME)||'[]')}catch(e){return[]}};
+function addFame(n,m,p){const f=getFame(),e={n,m,p,t:Date.now()};f.push(e);f.sort((a,b)=>b.p-a.p||a.t-b.t);store.set(FAME,JSON.stringify(f.slice(0,30)));return f.indexOf(e)+1}
+function renderHome(){$('#hdrName').textContent=D.name||'Aprende con Comita';if(D.name&&!$('#pName').value)$('#pName').value=D.name;if(D.mis)$('#pMis').value=D.mis;if(D.dif)$('#pDif').value=D.dif;
+  const f=getFame().slice(0,10);$('#fameBody').innerHTML=f.length?f.map((r,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${esc(r.n)}</td><td class="md">${esc(r.m)}</td><td>${Number(r.p)||0}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Aún no hay registros</td></tr>'}
+function go(){const n=$('#pName').value.trim().replace(/\s+/g,' ');if(n.length<3){$('#nameErr').textContent='Escribe tu nombre y apellido para despegar.';$('#pName').focus();SFX.bad();pet('sad');return}
+  if(D.name&&D.name!==n){D.done={};D.best={};D.ch={}}D.name=n;D.mis=$('#pMis').value;D.dif=$('#pDif').value;save();$('#nameErr').textContent='';SFX.win();
+  const[t,id]=D.mis.split(':');if(t==='les')show(id);else{show('sEj');startCat(id)}}
+$('#goBtn').addEventListener('click',go);$('#pName').addEventListener('keydown',e=>{if(e.key==='Enter')go()});$('#pName').addEventListener('input',()=>$('#nameErr').textContent='');
+['#pMis','#pDif'].forEach(s=>$(s).addEventListener('change',()=>SFX.click()));
+$('#adminBtn').addEventListener('click',()=>{SFX.click();$('#adminBox').hidden=!$('#adminBox').hidden;$('#pin').value='';$('#pinMsg').textContent='';if(!$('#adminBox').hidden)$('#pin').focus()});
+$('#pinNo').addEventListener('click',()=>{$('#adminBox').hidden=true});
+$('#pinOk').addEventListener('click',()=>{if($('#pin').value.trim()===ADMIN_PIN){store.set(FAME,'[]');renderHome();$('#pinMsg').style.color='var(--ok)';$('#pinMsg').textContent='✅ ¡Puntajes reiniciados correctamente!';SFX.ok();setTimeout(()=>$('#adminBox').hidden=true,1100)}else{$('#pinMsg').style.color='var(--bad)';$('#pinMsg').textContent='❌ Clave incorrecta.';SFX.bad()}});
+$('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pinOk').click()});
+
+/* ================= LECCIÓN 1: PINTAR ================= */
+const COLS=[{n:'amarillo',c:'#fde68a'},{n:'verde',c:'#86efac'},{n:'azul',c:'#93c5fd'},{n:'rojo',c:'#fca5a5'}];
+const PT={mode:'c',cells:Array(100).fill(-1),col:0,paint:null,ch:null};
+$('#pPal').innerHTML=COLS.map((c,i)=>`<button style="background:${c.c}" data-c="${i}" aria-pressed="${i===0}" aria-label="Color ${c.n}"></button>`).join('')+`<button data-c="-1" aria-pressed="false" aria-label="Borrador" style="background:var(--field)">🧽</button>`;
+function pDraw(){let s='';for(let c=0;c<10;c++)for(let r=0;r<10;r++){const i=c*10+r,v=PT.cells[i];s+=`<rect class="c" data-i="${i}" x="${2+c*30}" y="${2+r*30}" width="30" height="30" style="fill:${v>=0?COLS[v].c:'var(--card)'}"/>`}
+  if(PT.mode==='d')for(let c=0;c<10;c++)s+=`<rect class="grp" x="${2+c*30}" y="2" width="30" height="300"/>`;s+=`<rect class="grp" x="2" y="2" width="300" height="300"/>`;$('#pGrid').innerHTML=s;pSum()}
+function pSum(){const den=PT.mode==='d'?10:100,f=PT.mode==='d'?10:1,cnt=COLS.map((_,i)=>PT.cells.filter(v=>v===i).length/f),tot=cnt.reduce((a,b)=>a+b,0);
+  const row=(sw,n)=>`<tr><td>${sw}</td><td>${fr(n,den)}</td><td><b class="cm" style="font-size:18px">${f2d(n,den)}</b><br><small>${readDec(f2d(n,den))}</small></td></tr>`;
+  $('#pTab').innerHTML=`<tr><th>Parte</th><th>Fracción</th><th>Decimal · se lee</th></tr>`+cnt.map((n,i)=>n?row(`<span class="sw" style="background:${COLS[i].c}"></span>${COLS[i].n}`,n):'').join('')+row('<b>Total pintado</b>',tot)+row('Sin pintar',den-tot)}
+function pApply(i){const v=PT.paint;if(PT.mode==='d'){const c=Math.floor(i/10);for(let r=0;r<10;r++)PT.cells[c*10+r]=v}else PT.cells[i]=v}
+function pRefresh(){$$('#pGrid rect.c').forEach(r=>{const v=PT.cells[+r.dataset.i];r.style.fill=v>=0?COLS[v].c:'var(--card)'});pSum();const den=PT.mode==='d'?10:100,n=PT.cells.filter(v=>v>=0).length/(PT.mode==='d'?10:1);$('#pSay').innerHTML=`Pintaste <b>${n}</b> de <b>${den}</b> partes: ${fr(n,den)} = <b class="cm">${f2d(n,den)}</b>`}
+$('#pGrid').addEventListener('pointerdown',e=>{const r=e.target.closest('rect.c');if(!r)return;const i=+r.dataset.i;PT.paint=PT.col>=0&&PT.cells[i]===PT.col&&PT.mode==='c'?-1:PT.col;$('#pGrid').setPointerCapture(e.pointerId);pApply(i);SFX.pop();pRefresh();markDone('frac');e.preventDefault()});
+$('#pGrid').addEventListener('pointermove',e=>{if(PT.paint===null)return;const el=document.elementFromPoint(e.clientX,e.clientY),r=el&&el.closest&&el.closest('#pGrid rect.c');if(r){const i=+r.dataset.i,before=PT.cells[i];pApply(i);if(before!==PT.cells[i])pRefresh()}});
+['pointerup','pointercancel'].forEach(t=>$('#pGrid').addEventListener(t,()=>PT.paint=null));
+$('#pPal').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;SFX.click();PT.col=+b.dataset.c;$$('#pPal button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+$('#pMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;SFX.click();PT.mode=b.dataset.m;PT.cells.fill(-1);$$('#pMode .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pDraw();pNew();$('#pSay').textContent=PT.mode==='d'?'Cada tira es un décimo: 1/10 = 0,1.':'Cada cuadradito es un centésimo: 1/100 = 0,01.'});
+$('#pClr').addEventListener('click',()=>{PT.cells.fill(-1);SFX.click();pRefresh()});
+$('#pBook').addEventListener('click',()=>{SFX.click();PT.mode='c';$$('#pMode .chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m==='c')));PT.cells=PT.cells.map((_,i)=>i<21?0:i<84?1:2);pDraw();$('#pSay').innerHTML='Como en el libro: apoyo psicológico <b class="cm">0,21</b>, educativo <b class="cm">0,63</b> y económico <b class="cm">0,16</b>. ¡Juntos suman 1 entero!';markDone('frac')});
+function pNew(){PT.ch=PT.mode==='d'?rnd(1,9):rnd(5,95);const den=PT.mode==='d'?10:100;$('#pChalT').innerHTML=`Pinta <b class="cm">${f2d(PT.ch,den)}</b> de la cuadrícula (con cualquier color).`;$('#pStat').textContent='';$('#pStat').className='stat'}
+$('#pNew').addEventListener('click',()=>{SFX.click();pNew()});
+$('#pChk').addEventListener('click',()=>{const den=PT.mode==='d'?10:100,n=PT.cells.filter(v=>v>=0).length/(PT.mode==='d'?10:1),t=PT.ch,ok=n===t,s=$('#pStat');
+  if(ok){s.className='stat ok';s.innerHTML=`¡Correcto! ${fr(t,den)} = ${f2d(t,den)}`;SFX.ok();pet('happy')}
+  else{s.className='stat no';s.innerHTML=`Pintaste ${f2d(n,den)}. ${n<t?`Te ${t-n===1?'falta':'faltan'} ${t-n} ${PT.mode==='d'?'tira'+(t-n>1?'s':''):'cuadradito'+(t-n>1?'s':'')}.`:`Te pasaste por ${n-t}.`} Recuerda: ${f2d(t,den)} = ${fr(t,den)}.`;SFX.bad();pet('sad')}markDone('fracR',ok)});
+pDraw();pNew();
+
+/* ================= LECCIÓN 2: VALOR POSICIONAL ================= */
+const PV={d:[0,4,7,0,0]},PVN=['Decenas','Unidades','Décimos','Centésimos','Milésimos'];
+function pvStr(){const[a,b,c,d,e]=PV.d,i=a*10+b;let f=`${c}${d}${e}`.replace(/0+$/,'');return f?`${i},${f}`:String(i)}
+function pvDraw(){$('#pv').innerHTML=PV.d.map((v,i)=>`${i===2?'<span class="pvcomma">,</span>':''}<div class="pvc ${i>=2?'dec':''}"><small>${PVN[i]}</small><button data-u="${i}" aria-label="Subir ${PVN[i]}">▲</button><div class="dg">${v}</div><button data-dn="${i}" aria-label="Bajar ${PVN[i]}">▼</button></div>`).join('');
+  const s=pvStr(),[n,d]=d2f(s),[ip,fp='']=s.split(','),parts=[];if(Number(ip))parts.push(ip);[...fp].forEach((x,j)=>{if(+x)parts.push(fr(x,10**(j+1)))});
+  $('#pvOut').innerHTML=`<div>Número: <b class="cm" style="font-size:26px">${s}</b></div><div>Fracción decimal: <b>${fr(n,d)}</b></div><div>Descomposición: <b>${parts.join(' + ')||'0'}</b></div><div>Se lee: <b>${readDec(s)}</b></div>`}
+$('#pv').addEventListener('click',e=>{const u=e.target.closest('[data-u]'),d=e.target.closest('[data-dn]');if(!u&&!d)return;const i=+(u||d).dataset[u?'u':'dn'];PV.d[i]=(PV.d[i]+(u?1:9))%10;SFX.pop();pvDraw();markDone('lee')});
+let PVC='';function pvNew(){const k=rnd(1,3),i=rnd(0,25),f=String(rnd(1,10**k-1)).padStart(k,'0').replace(/0+$/,'')||'5';PVC=i+','+f;$('#pvChal').textContent=readDec(PVC);$('#pvStat').textContent=''}
+$('#pvNew').addEventListener('click',()=>{SFX.click();pvNew()});
+$('#pvChk').addEventListener('click',()=>{const s=pvStr(),ok=cleanD(s)===cleanD(PVC),st=$('#pvStat');if(ok){st.className='stat ok';st.textContent=`¡Correcto! ${PVC}`;SFX.ok();pet('happy')}
+  else{const[ti,tf]=PVC.split(','),[si,sf='']=s.split(',');let m='';if(Number(ti)!==Number(si))m=`Revisa la parte entera: debe ser ${ti}.`;else{const T=tf.padEnd(3,'0'),S=sf.padEnd(3,'0');for(let j=0;j<3;j++)if(T[j]!==S[j]){m=`Revisa los ${PVN[j+2].toLowerCase()}: debe haber un ${T[j]}.`;break}}
+    st.className='stat no';st.textContent=`Formaste ${s}. ${m}`;SFX.bad();pet('sad')}markDone('leeR',ok)});
+pvDraw();pvNew();
+
+/* ================= LECCIÓN 3: CONVERTIR ================= */
+$('#fdEx').innerHTML=[[13,100],[125,100],[3,1000],[15,10]].map(([n,d])=>`<button data-n="${n}" data-d="${d}">${fr(n,d)} = ?</button>`).join('');
+let fdT=null;
+function fdRun(){clearInterval(fdT);const n=parseInt($('#fdN').value,10),d=+$('#fdD').value;if(isNaN(n)||n<0||n>99999){toast('Escribe un numerador entre 0 y 99 999.');return}
+  const k=String(d).length-1,raw=String(n),s=raw.padStart(k+1,'0'),pad=s.length-raw.length,res=f2d(n,d);
+  $('#fdZ').innerHTML=`El denominador ${String(d).replace(/0/g,'<span class="z0">0</span>')} tiene <b>${k}</b> cero${k>1?'s':''} → <b>${k}</b> cifra${k>1?'s':''} decimal${k>1?'es':''}`;
+  const S=$('#fdS');S.innerHTML=`<div>1) Escribimos el numerador: <b>${raw}</b></div><div>2) Contamos los ceros del denominador ${d}: <b>${k}</b></div>`;
+  let step=0;const draw=()=>{const pos=s.length-step;$('#fdM').innerHTML=[...s].map((c,i)=>`${i===pos&&step>0?'<span class="c">,</span>':''}<span class="d ${i<pad?'z':''} ${i>=pos?'hl':''}">${c}</span>`).join('')+(step===0?'<span class="c">,</span>':'')};
+  draw();fdT=setInterval(()=>{step++;tone('triangle',500+step*90,500+step*90,.08,.06);draw();if(step>=k){clearInterval(fdT);
+    S.insertAdjacentHTML('beforeend',`<div>3) Desde la derecha contamos ${k} cifra${k>1?'s':''} y ponemos la coma</div>${pad?`<div>⚠️ Faltaban cifras: completamos con ${pad} cero${pad>1?'s':''} a la izquierda (en amarillo)</div>`:''}<div style="font:600 21px 'Exo 2',sans-serif">✅ ${fr(n,d)} = <span class="cm">${res}</span> · ${readDec(res)}</div>`);pet('happy');markDone('conv')}},550)}
+$('#fdGo').addEventListener('click',()=>{SFX.click();fdRun()});
+$('#fdEx').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;$('#fdN').value=b.dataset.n;$('#fdD').value=b.dataset.d;fdRun()});
+$('#dfEx').innerHTML=['0,13','17,2','0,07','45,2'].map(x=>`<button data-x="${x}">${x} = ?</button>`).join('');
+function dfRun(){const v=$('#dfIn').value.trim().replace('.',',');if(!/^\d+(,\d{1,4})?$/.test(v)){toast('Escribe un número decimal, por ejemplo 0,25');return}
+  const[i,f='']=v.split(','),k=f.length,[n,d]=d2f(v),S=$('#dfS');
+  const st=[`1) ${v} tiene <b>${k}</b> cifra${k===1?'':'s'} decimal${k===1?'':'es'}${k?`: <span class="cm">${f}</span>`:''}`,`2) Numerador: el número sin la coma → ${i}${f} ${String(i+f)!==String(n)?`= <b>${n}</b> (los ceros de la izquierda no valen)`:`= <b>${n}</b>`}`,`3) Denominador: el 1 seguido de ${k} cero${k===1?'':'s'} → <b>${d}</b>`,`✅ <span style="font:600 21px 'Exo 2',sans-serif">${v} = ${fr(n,d)}</span>`];
+  S.innerHTML='';st.forEach((x,j)=>setTimeout(()=>{S.insertAdjacentHTML('beforeend',`<div>${x}</div>`);tone('triangle',520+j*90,520+j*90,.08,.06);if(j===3){pet('happy');markDone('conv')}},j*450))}
+$('#dfGo').addEventListener('click',()=>{SFX.click();dfRun()});
+$('#dfEx').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;$('#dfIn').value=b.dataset.x;dfRun()});
+const EQ=[[1,2],[1,4],[3,4],[1,5],[2,5],[1,20],[1,25],[1,8]];
+$('#eqC').innerHTML=EQ.map(([a,b])=>`<button class="chip" data-a="${a}" data-b="${b}" style="font:600 18px 'Exo 2',sans-serif">${fr(a,b)}</button>`).join('');
+$('#eqC').addEventListener('click',e=>{const c=e.target.closest('[data-a]');if(!c)return;SFX.click();$$('#eqC .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===c)));const a=+c.dataset.a,b=+c.dataset.b,T=[10,100,1000].find(t=>t%b===0),m=T/b,n=a*m;
+  $('#eqS').innerHTML=`<div>1) ¿Por cuánto multiplico ${b} para llegar a ${T}? → <b>${b} × ${m} = ${T}</b></div><div>2) Multiplico arriba y abajo por ${m}: ${fr(a,b)} = ${fr(`${a} × ${m}`,`${b} × ${m}`)} = <b>${fr(n,T)}</b></div><div style="font:600 21px 'Exo 2',sans-serif">✅ ${fr(a,b)} = ${fr(n,T)} = <span class="cm">${f2d(n,T)}</span></div>${T===100?`<div class="qfig" style="max-width:180px;margin:6px auto 0">${gridSVG(n)}</div>`:''}`;pet('happy');markDone('conv')});
+
+/* ================= LECCIÓN 4: COMPARAR ================= */
+const PL=['décimos','centésimos','milésimos','diezmilésimos'];
+function cmpInfo(a,b){const[ia,fa='']=a.split(','),[ib,fb='']=b.split(','),L=Math.max(fa.length,fb.length),A=fa.padEnd(L,'0'),B=fb.padEnd(L,'0');
+  if(Number(ia)!==Number(ib))return{s:Number(ia)>Number(ib)?'>':'<',place:-1,ia,ib,A,B};for(let j=0;j<L;j++)if(A[j]!==B[j])return{s:A[j]>B[j]?'>':'<',place:j,ia,ib,A,B};return{s:'=',place:L,ia,ib,A,B,L}}
+const circ=(i,f,j)=>j<0?`<i>${i}</i>,${f}`:`${i},${[...f].map((d,k)=>k===j?`<i>${d}</i>`:d).join('')}`;
+let cT=[];
+$('#cGo').addEventListener('click',()=>{cT.forEach(clearTimeout);const a=$('#cA').value.trim().replace('.',','),b=$('#cB').value.trim().replace('.',',');if(!/^\d+(,\d+)?$/.test(a)||!/^\d+(,\d+)?$/.test(b)){toast('Escribe dos números decimales, por ejemplo 3,45 y 3,49');return}
+  SFX.click();const r=cmpInfo(a,b),O=$('#cOut');O.innerHTML='';$('#cRes').textContent='';const cards=[];
+  cards.push(`<div class="cst"><b>a. Partes enteras</b><div class="nn">${circ(r.ia,r.A,-1)} · ${circ(r.ib,r.B,-1)}</div><div class="sg">${r.ia} ${Number(r.ia)===Number(r.ib)?'=':Number(r.ia)>Number(r.ib)?'>':'<'} ${r.ib}</div></div>`);
+  const last=r.place<0?-1:Math.min(r.place,r.A.length-1);for(let j=0;j<=last;j++)cards.push(`<div class="cst"><b>${'bcdef'[j]}. ${PL[j][0].toUpperCase()+PL[j].slice(1)}</b><div class="nn">${circ(r.ia,r.A,j)} · ${circ(r.ib,r.B,j)}</div><div class="sg">${r.A[j]} ${r.A[j]===r.B[j]?'=':r.A[j]>r.B[j]?'>':'<'} ${r.B[j]}</div></div>`);
+  cards.forEach((c,k)=>cT.push(setTimeout(()=>{O.insertAdjacentHTML('beforeend',c);tone('triangle',520+k*80,520+k*80,.08,.06)},k*600)));
+  cT.push(setTimeout(()=>{$('#cRes').innerHTML=r.s==='='?`${a} = ${b} ${a!==b?'<br><small style="font-size:15px">Los ceros a la derecha no cambian el valor.</small>':''}`:`${a} ${r.s} ${b} → el mayor es <span class="cm">${r.s==='>'?a:b}</span>`;pet('happy');markDone('comp')},cards.length*600))});
+/* recta numérica */
+const LX0=30,LX1=590,lx=v=>LX0+(LX1-LX0)*v;let LN={mode:'exp',t:null,tries:0,done:false,mark:null};
+function lnDraw(){let s=`<line x1="${LX0-14}" y1="60" x2="${LX1+14}" y2="60" stroke="var(--ink)" stroke-width="3"/>`;
+  for(let i=0;i<=100;i++){const x=lx(i/100),big=i%10===0,mid=i%5===0;s+=`<line x1="${x}" y1="${big?44:mid?50:54}" x2="${x}" y2="${big?76:mid?70:66}" stroke="var(--ink)" stroke-width="${big?2.5:1}" opacity="${big?1:.55}"/>`;if(big)s+=`<text x="${x}" y="98" text-anchor="middle">${i===0?'0':i===100?'1':'0,'+i/10}</text>`}
+  if(LN.mark!==null){const x=lx(LN.mark);s+=`<path d="M${x} 56 l-9 -16 h18 z" fill="var(--pri)"/><text x="${x}" y="30" text-anchor="middle" style="font-size:16px;fill:var(--pri)">${f2d(Math.round(LN.mark*100),100)}</text>`}
+  if(LN.mode==='put'&&LN.done){const x=lx(LN.t/100);s+=`<circle cx="${x}" cy="60" r="8" fill="var(--ok)"/>`}
+  $('#ln').innerHTML=s}
+function lnVal(e){const svg=$('#ln'),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return Math.max(0,Math.min(1,Math.round((q.x-LX0)/(LX1-LX0)*100)/100))}
+$('#ln').addEventListener('click',e=>{const v=lnVal(e),n=Math.round(v*100);LN.mark=v;SFX.pop();
+  if(LN.mode==='exp'){const lo=Math.floor(n/10),hi=Math.ceil(n/10);$('#lnSay').innerHTML=`Aquí está <b class="cm">${f2d(n,100)}</b> (${readDec(f2d(n,100)).toLowerCase()})${n%10?`, entre ${f2d(lo,10)} y ${f2d(hi,10)}`:''}.`;lnDraw();markDone('comp');return}
+  if(LN.done)return;if(n===LN.t){LN.done=true;SFX.ok();pet('happy');$('#lnSay').innerHTML=`¡Correcto! Ahí está <b class="cm">${f2d(LN.t,100)}</b>.`;markDone('compR',true)}
+  else{LN.tries++;SFX.bad();pet('sad');const t=LN.t,dir=n>t?'izquierda':'derecha';if(LN.tries>=2){LN.done=true;$('#lnSay').innerHTML=`Marcaste ${f2d(n,100)}. El punto verde es <b class="cm">${f2d(t,100)}</b>: está entre ${f2d(Math.floor(t/10),10)} y ${f2d(Math.ceil(t/10),10)}.`;markDone('compR',false)}
+    else $('#lnSay').innerHTML=`Marcaste ${f2d(n,100)}. ${f2d(t,100)} está más a la <b>${dir}</b>${Math.abs(n-t)<=3?', ¡muy cerca!':''}. Cada rayita pequeña es un centésimo.`}lnDraw()});
+function lnNew(){LN.t=pick([rnd(1,99),rnd(1,9)*10+5,rnd(1,9)*10]);LN.tries=0;LN.done=false;LN.mark=null;$('#lnSay').innerHTML=`Toca la recta donde está <b class="cm">${f2d(LN.t,100)}</b>.`;lnDraw()}
+$('#lnMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;SFX.click();LN.mode=b.dataset.m;$$('#lnMode .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#lnBtns').hidden=LN.mode!=='put';if(LN.mode==='put')lnNew();else{LN.mark=null;$('#lnSay').textContent='Toca la recta para ver qué decimal hay en ese lugar.';lnDraw()}});
+$('#lnNew').addEventListener('click',()=>{SFX.click();lnNew()});lnDraw();
+/* ordenar */
+function mkSet(){const a=rnd(1,8);let b,c;do{b=rnd(0,9);c=rnd(0,9)}while(b===c||b===a||c===a);const P=[[a,b,c],[b,a,c],[a,c,b],[c,a,b],[b,c,a],[c,b,a]].filter(p=>p[0]>0);return shuffle([...new Set(P.map(p=>`${p[0]},${p[1]}${p[2]}`))]).slice(0,5)}
+let OR={};
+function oNew(){const L=mkSet(),down=Math.random()<.6;OR={L,down,sorted:[...L].sort((x,y)=>(toNum(x)-toNum(y))*(down?-1:1)),k:0,err:0};$('#oQ').textContent=`Toca los números en orden de ${down?'MAYOR a MENOR':'MENOR a MAYOR'}:`;
+  $('#oSlots').innerHTML=L.map(()=>'<span></span>').join('');$('#oBtns').innerHTML=L.map(x=>`<button data-v="${x}">${x}</button>`).join('');$('#oStat').textContent=''}
+$('#oBtns').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.classList.contains('ok')||OR.k>=OR.L.length)return;const want=OR.sorted[OR.k];
+  if(b.dataset.v===want){b.classList.add('ok');b.disabled=true;const s=$$('#oSlots span')[OR.k];s.textContent=want;s.classList.add('f');OR.k++;SFX.pop();$('#oStat').textContent='';
+    if(OR.k===OR.L.length){$('#oStat').className='stat ok';$('#oStat').textContent=`¡Muy bien! ${OR.sorted.join(OR.down?' > ':' < ')}`;SFX.win();pet('happy');markDone('compO',OR.err===0)}}
+  else{OR.err++;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');SFX.bad();pet('sad',1200);const r=cmpInfo(b.dataset.v,want);$('#oStat').className='stat no';
+    $('#oStat').textContent=r.place<0?`Aún no: compara primero la parte entera (${b.dataset.v.split(',')[0]} y ${want.split(',')[0]}).`:`Aún no: las partes enteras son iguales; compara los ${PL[r.place]}.`}});
+$('#oNew').addEventListener('click',()=>{SFX.click();oNew()});oNew();
+
+/* ================= EJERCICIOS: GENERADORES ================= */
+const DENS=[10,100,1000],zeros=d=>String(d).length-1;
+function decRetro(ans){return(v,raw='')=>{const a=toNum(ans);if(isNaN(v))return'Escribe un número con coma, por ejemplo 0,25.';const k=(ans.split(',')[1]||'').length,uk=(String(raw).replace('.',',').split(',')[1]||'').length;
+  for(const m of[10,100,1000,.1,.01,.001])if(Math.abs(v-a*m)<1e-9)return`Las cifras están bien, pero la coma está en otro lugar: debe haber <b>${k}</b> cifra${k===1?'':'s'} después de la coma.`;
+  if(uk!==k&&k)return`Tu respuesta tiene ${uk} cifra${uk===1?'':'s'} después de la coma, pero debe tener <b>${k}</b>.`;return`Ese número no es. Revisa las cifras con calma: ${v>a?'tu número es mayor':'tu número es menor'} que la respuesta.`}}
+function fracRetro(n,d){return(un,ud)=>{if(un*d===n*ud&&[10,100,1000,10000].includes(ud))return null;if(un===n&&ud!==d)return`El numerador está bien. El denominador es el 1 seguido de tantos ceros como cifras decimales: <b>${d}</b>.`;if(ud===d)return`El denominador está bien. El numerador es el número sin la coma: <b>${n}</b>.`;return`Recuerda: numerador = número sin coma; denominador = 1 con tantos ceros como cifras decimales.`}}
+function gF2D(){const d=pick(DENS),k=zeros(d),n=pick([rnd(1,9),rnd(11,99),rnd(101,999),rnd(1,9)*10+rnd(1,9)]),ans=f2d(n,d);return{type:'dec',tag:'Fracción → decimal',prompt:`Escribe como número decimal: <span style="font-size:1.25em">${fr(n,d)}</span>`,ans,show:ans,retro:decRetro(ans),hint:`El denominador ${d} tiene ${k} cero${k>1?'s':''}: separa ${k} cifra${k>1?'s':''} desde la derecha.${String(n).length<=k?' Si faltan cifras, completa con ceros a la izquierda.':''}`,exp:`${d} tiene ${k} cero${k>1?'s':''} → ${k} cifra${k>1?'s':''} decimal${k>1?'es':''}: ${fr(n,d)} = <b class="cm">${ans}</b> (${readDec(ans).toLowerCase()})`}}
+function gD2F(){const k=rnd(1,3),i=pick([0,0,rnd(1,50)]),f=String(rnd(1,10**k-1)).padStart(k,'0');const s=`${i},${f}`,[n,d]=d2f(s);return{type:'frac',tag:'Decimal → fracción',prompt:`Escribe la fracción decimal de <b class="cm" style="font-size:1.25em">${s}</b>`,n,d,show:`${n}/${d}`,retro:fracRetro(n,d),hint:`${s} tiene ${k} cifra${k>1?'s':''} decimal${k>1?'es':''}: el denominador tiene ${k} cero${k>1?'s':''}.`,exp:`Numerador: ${s} sin coma = ${n}. Denominador: 1 con ${k} cero${k>1?'s':''} = ${d}. → <b>${fr(n,d)}</b>`}}
+function gConvMC(){const d=pick(DENS),n=rnd(11,999),a=f2d(n,d),s=new Set([a]);[f2d(n,d*10>10000?d/10:d*10),f2d(n,d===10?100:d/10),f2d(n,d)+'0'.slice(1),String(n)+',0'].forEach(x=>{if(s.size<4&&toNum(x)!==toNum(a))s.add(x)});let z=1;while(s.size<4)s.add(f2d(n+z++,d));return{type:'mc',tag:'Fracción → decimal',prompt:`¿Qué número decimal es igual a ${fr(n,d)}?`,ans:a,opts:shuffle([...s]),show:a,hint:`Cuenta los ceros de ${d}.`,exp:`${fr(n,d)}: ${zeros(d)} cifra${zeros(d)>1?'s':''} decimal${zeros(d)>1?'es':''} → <b class="cm">${a}</b>`}}
+function gEquiv(){const[a,b]=pick(EQ),T=[10,100,1000].find(t=>t%b===0),m=T/b,ans=f2d(a*m,T);return{type:'dec',tag:'Fracción equivalente',prompt:`Escribe como decimal: <span style="font-size:1.25em">${fr(a,b)}</span>`,ans,show:ans,retro:decRetro(ans),hint:`Multiplica ${b} por un número para llegar a 10, 100 o 1000. (${b} × ? = ${T})`,exp:`${fr(a,b)} = ${fr(`${a}×${m}`,`${b}×${m}`)} = ${fr(a*m,T)} = <b class="cm">${ans}</b>`}}
+const rndDec=()=>{const k=rnd(1,3),i=pick([0,rnd(1,30)]),f=String(rnd(1,10**k-1)).padStart(k,'0');return cleanD(`${i},${f}`).includes(',')?cleanD(`${i},${f}`):`${i},5`};
+function gWrite(){const s=rndDec();return{type:'dec',tag:'Escribir',prompt:`Escribe el número decimal:<br><b>${readDec(s)}</b>`,ans:s,show:s,retro:decRetro(s),hint:'Fíjate en la última palabra: décimos = 1 cifra después de la coma, centésimos = 2, milésimos = 3.',exp:`${readDec(s)} = <b class="cm">${s}</b>`}}
+function gReadMC(){const s=rndDec(),[i,f]=s.split(','),a=readDec(s),alt=[];const k=f.length,bad=k===1?[f+'0',f.padStart(2,'0')]:k===2?[f+'0',f.padStart(3,'0')]:[f.slice(0,2),f.slice(0,1)];
+  bad.forEach(x=>alt.push(readDec(`${i},${x}`)));alt.push(readDec(`${Number(i)+1},${f}`));if(Number(i)>0)alt.push(readDec(`${f.replace(/^0+/,'')||'1'},${i}`));
+  const opts=[...new Set([a,...alt.filter(x=>x!==a)])].slice(0,4);return{type:'mc',tag:'Leer',prompt:`¿Cómo se lee <b class="cm" style="font-size:1.2em">${s}</b>?`,ans:a,opts:shuffle(opts),show:a,hint:`Cuenta las cifras después de la coma: ${k} → ${UNIT[k]}s.`,exp:`${s} tiene ${k} cifra${k>1?'s':''} decimal${k>1?'es':''} → ${UNIT[k]}s: <b>${a}</b>`}}
+function gPlace(){const i=rnd(1,9),f=String(rnd(100,999)),s=`${i},${f}`,p=rnd(0,2),a=f[p],nm=PVN[p+2].toLowerCase();const o=[...new Set([a,f[(p+1)%3],f[(p+2)%3],String(i),String((+a+1)%10)])].slice(0,4);return{type:'mc',tag:'Valor posicional',prompt:`En el número <b class="cm">${s}</b>, ¿qué cifra ocupa el lugar de los <b>${nm}</b>?`,ans:a,opts:shuffle(o),show:a,hint:'Después de la coma: 1.° décimos, 2.° centésimos, 3.° milésimos.',exp:`${s}: décimos = ${f[0]}, centésimos = ${f[1]}, milésimos = ${f[2]} → <b>${a}</b>`}}
+function gGrid(){const n=rnd(3,97),ans=f2d(n,100),col=pick(COLS).c;return{type:'both',tag:'Representación',prompt:'¿Qué parte de la cuadrícula está pintada? Escríbela como fracción y como decimal.',fig:gridSVG(n,col),n,d:100,ans,show:`${n}/100 = ${ans}`,retro:fracRetro(n,100),dretro:decRetro(ans),hint:'Cuenta las columnas completas (de 10 en 10) y luego los cuadraditos sueltos. Hay 100 en total.',exp:`Hay ${n} cuadraditos pintados de 100: ${fr(n,100)} = <b class="cm">${ans}</b>`}}
+function gStrip(){const n=rnd(1,9),ans=f2d(n,10);return{type:'both',tag:'Representación',prompt:'¿Qué parte de la tira está pintada? Escríbela como fracción y como decimal.',fig:stripSVG(n),figw:360,n,d:10,ans,show:`${n}/10 = ${ans}`,retro:fracRetro(n,10),dretro:decRetro(ans),hint:'La tira tiene 10 partes iguales: cada una es un décimo.',exp:`${n} de 10 partes: ${fr(n,10)} = <b class="cm">${ans}</b>`}}
+function gPaint(){const n=rnd(6,94),s=f2d(n,100);return{type:'paint',tag:'Pinta',prompt:`Pinta <b class="cm">${s}</b> de la cuadrícula.`,target:n,show:`${n} cuadraditos`,hint:`${s} = ${n} centésimos: pinta ${Math.floor(n/10)} columna${Math.floor(n/10)===1?'':'s'} completa${Math.floor(n/10)===1?'':'s'} y ${n%10} cuadradito${n%10===1?'':'s'} más.`,exp:`${s} = ${fr(n,100)}: ${n} cuadraditos de 100.`}}
+function gSign(){let a,b;const t=rnd(0,3);if(t===0){a=rndDec();b=cleanD(a)+(cleanD(a).includes(',')?'0':',0')}else{const i=rnd(0,60),x=rnd(10,99),y=x+pick([-3,-1,1,2,5,10]);a=`${i},${x}`;b=Math.random()<.4?`${i+pick([1,-1])<0?i+1:i+pick([1,-1])},${x}`:`${i},${Math.max(0,y)}`}
+  if(Math.random()<.5)[a,b]=[b,a];const r=cmpInfo(a,b);return{type:'mc',tag:'Comparar',prompt:`Compara: <b>${a}</b> &nbsp;☐&nbsp; <b>${b}</b><br><span style="font-size:.8em" class="muted">Elige el signo correcto</span>`,ans:r.s,opts:['<','>','='],show:`${a} ${r.s} ${b}`,hint:'Compara primero las partes enteras; si son iguales, los décimos, luego los centésimos…',exp:r.s==='='?`${a} = ${b}: agregar ceros a la derecha de la parte decimal no cambia su valor.`:r.place<0?`Partes enteras: ${r.ia} ${r.s} ${r.ib} → <b>${a} ${r.s} ${b}</b>`:`Partes enteras iguales. En los ${PL[r.place]}: ${r.A[r.place]} ${r.s} ${r.B[r.place]} → <b>${a} ${r.s} ${b}</b>`}}
+function gOrder(){const L=mkSet().slice(0,rnd(4,5)),down=Math.random()<.5;return{type:'order',tag:'Ordenar',prompt:`Toca los números en orden de <b>${down?'mayor a menor':'menor a mayor'}</b>.`,L,sorted:[...L].sort((x,y)=>(toNum(x)-toNum(y))*(down?-1:1)),down,show:'',hint:'Busca primero el que tenga la parte entera más '+(down?'grande':'pequeña')+'.',exp:''}}
+function gBig(){const L=mkSet().slice(0,4),big=Math.random()<.6,a=[...L].sort((x,y)=>toNum(y)-toNum(x))[big?0:3];return{type:'mc',tag:'Comparar',prompt:`¿Cuál es el número ${big?'mayor':'menor'}?`,ans:a,opts:shuffle(L),show:a,hint:'Compara las partes enteras y luego los décimos.',exp:`El ${big?'mayor':'menor'} es <b class="cm">${a}</b>.`}}
+function gLine(){const n=pick([rnd(1,99),rnd(1,9)*10+5,rnd(1,9)*10]);return{type:'line',tag:'Recta numérica',prompt:`Toca la recta donde está <b class="cm">${f2d(n,100)}</b>.`,target:n,show:f2d(n,100),hint:`Las rayitas grandes son décimos (0,1; 0,2…). ${f2d(n,100)} está entre ${f2d(Math.floor(n/10),10)} y ${f2d(Math.min(10,Math.floor(n/10)+1),10)}.`,exp:`${f2d(n,100)} = ${n} centésimos.`}}
+const NOM=['Tomás','Ana','Percy','Diana','Rosa','Luis','Camila','Mateo'];
+function gVuelto(){const ns=shuffle(NOM).slice(0,4),base=rnd(3,8),v=shuffle([`${base},${rnd(10,19)}`,`${base-1},99`,`${base},2`,`${base-1},0${rnd(1,9)}`]),mx=v.reduce((a,b)=>toNum(b)>toNum(a)?b:a),who=ns[v.indexOf(mx)];
+  return{type:'mc',tag:'Problema',prompt:`Cuatro amigos recibieron de vuelto: ${ns.map((n,i)=>`${n} S/ ${v[i]}`).join(', ')}. ¿Quién recibió <b>más</b> vuelto?`,ans:who,opts:ns,show:who,hint:'Compara las partes enteras; si son iguales, compara los décimos.',exp:`El mayor es S/ ${mx} → <b>${who}</b>. Ojo: ${base},2 = ${base},20 es mayor que ${base},1…`}}
+function gCarrera(){const ns=shuffle(['Raquel','Andrés','Cristina','Miguel','Lucía','Jorge']).slice(0,4),b=rnd(48,55),t=shuffle([`${b},9`,`${b+1},15`,`${b},81`,`${b+1},09`]),mn=t.reduce((a,c)=>toNum(c)<toNum(a)?c:a),who=ns[t.indexOf(mn)];
+  return{type:'mc',tag:'Problema',prompt:`En una carrera de ciclismo gana quien hace el <b>menor tiempo</b>. Marcas: ${ns.map((n,i)=>`${n} ${t[i]} min`).join(', ')}. ¿Quién ganó?`,ans:who,opts:ns,show:who,hint:'Gana el número MENOR. Compara las partes enteras y luego los décimos.',exp:`El menor tiempo es ${mn} min → <b>${who}</b>.`}}
+function gPresu(){const T=pick([100,1000]),g=T===100?rnd(30,95):rnd(300,980),r=T-g,a=f2d(g,T),b=f2d(r,T);return{type:'dec2',tag:'Problema',prompt:`Para una actividad se tenía un presupuesto de S/ ${T} y se gastaron S/ ${g}. ¿Qué número decimal representa lo que se <b>gastó</b> y lo que <b>sobró</b> respecto a lo que se tenía?`,ans:a,ans2:b,l1:'Se gastó',l2:'Sobró',show:`${a} y ${b}`,hint:`Gastó: ${fr(g,T)}. Sobró: ${T} − ${g} = ${r} → ${fr(r,T)}.`,exp:`Gastó ${fr(g,T)} = <b class="cm">${a}</b>; sobró ${T} − ${g} = ${r} → ${fr(r,T)} = <b class="cm">${b}</b>`}}
+function gPizza(){const n=rnd(1,9),nm=pick(['Ana','Pedro','Sofía','Diego']),it=pick([['pizza','pedazos'],['chocolate','cuadraditos'],['torta','tajadas']]);const a=f2d(n,10);return{type:'dec',tag:'Problema',prompt:`Una ${it[0]} se dividió en 10 ${it[1]} iguales. ${nm} comió ${n}. ¿Qué número decimal representa lo que comió?`,ans:a,show:a,retro:decRetro(a),hint:`Comió ${n} de 10 → ${fr(n,10)}.`,exp:`${fr(n,10)} = <b class="cm">${a}</b> (${readDec(a).toLowerCase()})`}}
+const FICHA=[
+ ()=>({type:'both',tag:'Ficha · 1a',prompt:'Observa la imagen y determina cómo se representa como fracción y como decimal.',fig:stripSVG(7),figw:360,n:7,d:10,ans:'0,7',show:'7/10 = 0,7',retro:fracRetro(7,10),dretro:decRetro('0,7'),hint:'Cuenta las partes pintadas de las 10.',exp:'7 de 10: '+fr(7,10)+' = <b class="cm">0,7</b>'}),
+ ()=>({type:'both',tag:'Ficha · 1b',prompt:'Observa la imagen y determina cómo se representa como fracción y como decimal.',fig:stripSVG(4),figw:360,n:4,d:10,ans:'0,4',show:'4/10 = 0,4',retro:fracRetro(4,10),dretro:decRetro('0,4'),hint:'Cuenta las partes pintadas de las 10.',exp:'4 de 10: '+fr(4,10)+' = <b class="cm">0,4</b>'}),
+ ()=>({type:'both',tag:'Ficha · 1c',prompt:'Observa la cuadrícula y determina cómo se representa como fracción y como decimal.',fig:gridSVG(36,'#93c5fd'),n:36,d:100,ans:'0,36',show:'36/100 = 0,36',retro:fracRetro(36,100),dretro:decRetro('0,36'),hint:'Cuenta las columnas completas (10 cada una) y los cuadraditos sueltos.',exp:'36 de 100: '+fr(36,100)+' = <b class="cm">0,36</b>'}),
+ ()=>({type:'dec',tag:'Ficha · 2a',prompt:`Representa como número decimal: <span style="font-size:1.25em">${fr(9,10)}</span>`,ans:'0,9',show:'0,9',retro:decRetro('0,9'),hint:'10 tiene un cero: una cifra decimal.',exp:fr(9,10)+' = <b class="cm">0,9</b>'}),
+ ()=>({type:'dec',tag:'Ficha · 2b',prompt:`Representa como número decimal: <span style="font-size:1.25em">${fr(34,1000)}</span>`,ans:'0,034',show:'0,034',retro:decRetro('0,034'),hint:'1000 tiene tres ceros: tres cifras decimales. Completa con un cero a la izquierda.',exp:fr(34,1000)+' = <b class="cm">0,034</b>'}),
+ ()=>({type:'dec',tag:'Ficha · 2c',prompt:`Representa como número decimal: <span style="font-size:1.25em">${fr(15,100)}</span>`,ans:'0,15',show:'0,15',retro:decRetro('0,15'),hint:'100 tiene dos ceros: dos cifras decimales.',exp:fr(15,100)+' = <b class="cm">0,15</b>'}),
+ ()=>({type:'frac',tag:'Ficha · 3a',prompt:'Escribe la fracción que representa a <b class="cm">0,05</b>',n:5,d:100,show:'5/100',retro:fracRetro(5,100),hint:'Hay 2 cifras decimales → denominador 100.',exp:'0,05 = '+fr(5,100)}),
+ ()=>({type:'frac',tag:'Ficha · 3b',prompt:'Escribe la fracción que representa a <b class="cm">12,3</b>',n:123,d:10,show:'123/10',retro:fracRetro(123,10),hint:'1 cifra decimal → denominador 10. Numerador: 123.',exp:'12,3 = '+fr(123,10)}),
+ ()=>({type:'frac',tag:'Ficha · 3c',prompt:'Escribe la fracción que representa a <b class="cm">0,009</b>',n:9,d:1000,show:'9/1000',retro:fracRetro(9,1000),hint:'3 cifras decimales → denominador 1000.',exp:'0,009 = '+fr(9,1000)}),
+ ()=>({type:'mc',tag:'Ficha adicional · 1',prompt:`En una cuadrícula de 100, se pinta de rojo ${fr(1,4)}. ¿Qué decimal representa la parte roja?`,fig:gridSVG(25,'#fca5a5'),ans:'0,25',opts:['0,04','0,14','0,25','0,40'],show:'0,25',hint:`${fr(1,4)} de 100 cuadraditos = 25 cuadraditos.`,exp:`${fr(1,4)} = ${fr(25,100)} = <b class="cm">0,25</b>`}),
+ ()=>({type:'mc',tag:'Ficha adicional · 2',prompt:`Se pinta de amarillo ${fr(1,25)} de la cuadrícula. ¿Qué decimal representa?`,fig:gridSVG(4,'#fde68a'),ans:'0,04',opts:['0,04','0,25','0,40','0,125'],show:'0,04',hint:`100 ÷ 25 = 4 cuadraditos.`,exp:`${fr(1,25)} = ${fr(4,100)} = <b class="cm">0,04</b>`}),
+ ()=>({type:'mc',tag:'Ficha adicional · 3',prompt:'Los decimales 0,25 (rojo), 0,04 (amarillo), 0,50 (azul) y 0,20 (verde) se ubican en la recta numérica. ¿Cuál está a la derecha de todos los demás?',ans:'0,50',opts:['0,04','0,20','0,25','0,50'],show:'0,50',hint:'En la recta, el mayor está más a la derecha.',exp:'0,50 es el mayor (50 centésimos), por eso está más a la derecha.'}),
+ ()=>({type:'mc',tag:'Ficha adicional · 4',prompt:'Vueltos: Tomás S/ 5,19 · Ana S/ 4,99 · Percy S/ 5,2 · Diana S/ 4,03. ¿Quién recibió más vuelto?',ans:'Percy',opts:['Tomás','Percy','Ana','Diana'],show:'Percy',hint:'Tomás y Percy tienen 5 enteros: compara sus décimos (1 y 2).',exp:'5,2 = 5,20 > 5,19 → <b>Percy</b>'}),
+ ()=>({type:'mc',tag:'Ficha adicional · 5',prompt:'Ciclismo (gana el menor tiempo): Raquel 51,9 min · Andrés 52,15 min · Cristina 51,81 min · Miguel 52,09 min. ¿Quién ganó?',ans:'Cristina',opts:['Raquel','Andrés','Cristina','Miguel'],show:'Cristina',hint:'Raquel y Cristina tienen 51 enteros: compara sus décimos (9 y 8).',exp:'51,81 < 51,9 → <b>Cristina</b> hizo el menor tiempo.'}),
+ ()=>({type:'mc',tag:'Ficha adicional · 6',prompt:'¿Qué decimal representa la parte coloreada?',fig:stripSVG(4),figw:360,ans:'0,40',opts:['0,04','0,40','0,46','0,004'],show:'0,40',hint:'4 de 10 partes.',exp:`${fr(4,10)} = 0,4 = <b class="cm">0,40</b>`}),
+ ()=>({type:'order',tag:'Libro · Ordena',prompt:'Ordena de <b>mayor a menor</b>: 4,56 – 5,46 – 4,05 – 4,65 – 5,04',L:['4,56','5,46','4,05','4,65','5,04'],sorted:['5,46','5,04','4,65','4,56','4,05'],down:true,show:'',hint:'Primero los de parte entera 5; entre ellos, compara los décimos.',exp:''}),
+ ()=>({type:'dec2',tag:'Libro · Problema',prompt:'Para una marcha pacífica se consideró un presupuesto de S/ 1000 y se gastaron S/ 920. ¿Qué número decimal representa lo que se gastó y lo que sobró?',ans:'0,92',ans2:'0,08',l1:'Se gastó',l2:'Sobró',show:'0,92 y 0,08',hint:`Gastó ${fr(920,1000)}; sobró 1000 − 920 = 80 → ${fr(80,1000)}.`,exp:`${fr(920,1000)} = <b class="cm">0,92</b> · ${fr(80,1000)} = <b class="cm">0,08</b>`})];
+const CATS=[{id:'conv',n:'Fracción ↔ decimal',c:'#ea580c',g:[gF2D,gD2F,gConvMC,gEquiv,gF2D,gD2F]},{id:'lect',n:'Leer y escribir',c:'#2563eb',g:[gWrite,gReadMC,gPlace,gWrite]},{id:'graf',n:'Cuadrículas y tiras',c:'#16a34a',g:[gGrid,gStrip,gPaint,gGrid]},{id:'comp',n:'Comparar y ordenar',c:'#7c3aed',g:[gSign,gOrder,gBig,gLine,gSign]},{id:'prob',n:'Problemas',c:'#0891b2',g:[gVuelto,gCarrera,gPresu,gPizza]},{id:'ficha',n:'Ejercicios de las fichas',c:'#db2777',fixed:FICHA},{id:'todo',n:'Evaluación: todo mezclado',c:'#f59e0b',g:[gF2D,gD2F,gWrite,gReadMC,gGrid,gPaint,gSign,gOrder,gLine,gVuelto,gEquiv,gPresu]}];
+
+/* ================= EJERCICIOS: MOTOR ================= */
+let Q={run:false};
+const starsOf=(p,m)=>{const r=p/m;return r>=.9?3:r>=.7?2:r>=.5?1:0},starStr=k=>'★'.repeat(k)+`<span class="off">${'★'.repeat(3-k)}</span>`;
+function ejHome(){$('#ejPick').hidden=false;$('#ejRun').hidden=true;$('#ejFin').hidden=true;$('#ejCats').innerHTML=CATS.map(c=>{const b=D.best[c.id];return`<button class="les" data-cat="${c.id}"><span class="n" style="background:${c.c}">${c.fixed?'📄':c.id==='todo'?'★':'✎'}</span><b>${c.n}</b><span class="stars">${starStr(b?b.stars:0)}</span><span>${b?`Mejor: ${b.pts}/${b.max}`:'Sin empezar'}</span></button>`}).join('')}
+$('#ejCats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;if(!D.name){toast('Primero escribe tu nombre en Inicio.');show('sInicio');$('#pName').focus();return}SFX.click();startCat(b.dataset.cat)});
+const DF=()=>DIFS[D.dif||'n'];
+function startCat(id){const c=CATS.find(x=>x.id===id);let list;if(c.fixed)list=c.fixed.map(f=>f());else{let o=[];while(o.length<10)o=o.concat(shuffle(c.g));list=o.slice(0,10).map(g=>g())}
+  Q={run:true,cat:c,list,n:list.length,i:0,pts:0,log:[]};$('#qCat').textContent=c.n+' · '+DF().n;$('#ejPick').hidden=true;$('#ejFin').hidden=true;$('#ejRun').hidden=false;renderQ()}
+const fracIn=(p='')=>`<div class="fin2"><input class="tin" id="${p}n" inputmode="numeric" aria-label="Numerador" style="width:5em"><hr><input class="tin" id="${p}d" inputmode="numeric" aria-label="Denominador" style="width:5em"></div>`;
+const decIn=(id='a1',w='6.5em')=>`<input class="tin" id="${id}" inputmode="decimal" autocomplete="off" aria-label="Número decimal" style="width:${w}">`;
+function answerUI(q){switch(q.type){
+  case'mc':return`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  case'dec':return`<div class="inrow" style="justify-content:center">${decIn()}</div>`;
+  case'dec2':return`<div class="inrow" style="justify-content:center"><label>${q.l1}: ${decIn('a1','5.5em')}</label><label>${q.l2}: ${decIn('a2','5.5em')}</label></div>`;
+  case'frac':return`<div class="inrow" style="justify-content:center">${fracIn()}</div>`;
+  case'both':return`<div class="inrow" style="justify-content:center"><span>Fracción:</span>${fracIn()}<span>Decimal:</span>${decIn('a1','5.5em')}</div>`;
+  case'paint':return`<svg class="paint" id="qPaint" viewBox="0 0 304 304" role="img" aria-label="Cuadrícula para pintar"></svg><p style="text-align:center;font-weight:800" id="qPaintC">Pintados: 0 → 0</p><div class="row" style="justify-content:center"><button class="btn btn-sec" id="qPaintClr">🗑 Borrar</button></div>`;
+  case'order':return`<div class="slots" id="qSlots">${q.L.map(()=>'<span></span>').join('')}</div><div class="ord" id="qOrd">${q.L.map(x=>`<button data-v="${x}">${x}</button>`).join('')}</div>`;
+  case'line':return`<svg class="line" id="qLine" viewBox="0 0 620 120" role="img" aria-label="Recta numérica de 0 a 1"></svg><p style="text-align:center;font-weight:800" id="qLineT">Toca la recta.</p>`}}
+function qLineDraw(sel,ok){let s=`<line x1="${LX0-14}" y1="60" x2="${LX1+14}" y2="60" stroke="var(--ink)" stroke-width="3"/>`;for(let i=0;i<=100;i++){const x=lx(i/100),big=i%10===0,mid=i%5===0;s+=`<line x1="${x}" y1="${big?44:mid?50:54}" x2="${x}" y2="${big?76:mid?70:66}" stroke="var(--ink)" stroke-width="${big?2.5:1}" opacity="${big?1:.55}"/>`;if(big)s+=`<text x="${x}" y="98" text-anchor="middle">${i===0?'0':i===100?'1':'0,'+i/10}</text>`}
+  if(sel!=null){const x=lx(sel/100);s+=`<path d="M${x} 56 l-9 -16 h18 z" fill="var(--pri)"/><text x="${x}" y="30" text-anchor="middle" style="font-size:16px;fill:var(--pri)">${f2d(sel,100)}</text>`}if(ok!=null){s+=`<circle cx="${lx(ok/100)}" cy="60" r="8" fill="var(--ok)"/>`}$('#qLine').innerHTML=s}
+function renderQ(){const q=Q.list[Q.i];Q.tries=0;Q.done=false;Q.sel=null;$('#qCount').textContent=`Pregunta ${Q.i+1} de ${Q.n}`;$('#qPts').textContent=Q.pts;$('#qBar').style.width=(Q.i/Q.n*100)+'%';
+  $('#qCard').innerHTML=`<div class="qhead"><span class="tag">${q.tag}</span><div class="minipup pet" data-s="idle"></div></div><div class="qtext">${q.prompt}</div>${q.fig?`<div class="qfig" style="${q.figw?'max-width:'+q.figw+'px':''}">${q.fig}</div>`:''}${answerUI(q)}<div id="hintBox"></div><div id="fbBox"></div><div class="qact">${DF().hint==='btn'?'<button class="btn btn-sec" id="hintBtn">💡 Pista</button>':''}${['mc','order','line'].includes(q.type)?'':'<button class="btn btn-primary" id="chkBtn">Comprobar</button>'}${q.type==='line'?'<button class="btn btn-primary" id="chkBtn">Comprobar</button>':''}<button class="btn btn-primary" id="nextBtn" hidden>${Q.i+1<Q.n?'Siguiente →':'Ver resultado'}</button></div>`;
+  mountPets();
+  if(q.type==='paint'){Q.cells=Array(100).fill(0);qPaintDraw();const g=$('#qPaint');let mode=null;const ap=i=>{Q.cells[i]=mode;qPaintDraw()};g.addEventListener('pointerdown',e=>{const r=e.target.closest('rect.c');if(!r||Q.done)return;const i=+r.dataset.i;mode=Q.cells[i]?0:1;g.setPointerCapture(e.pointerId);ap(i);SFX.pop();e.preventDefault()});
+    g.addEventListener('pointermove',e=>{if(mode===null||Q.done)return;const el=document.elementFromPoint(e.clientX,e.clientY),r=el&&el.closest&&el.closest('#qPaint rect.c');if(r&&Q.cells[+r.dataset.i]!==mode)ap(+r.dataset.i)});['pointerup','pointercancel'].forEach(t=>g.addEventListener(t,()=>mode=null))}
+  if(q.type==='line'){qLineDraw(null,null);$('#qLine').addEventListener('click',e=>{if(Q.done)return;const svg=$('#qLine'),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const v=p.matrixTransform(svg.getScreenCTM().inverse());Q.sel=Math.max(0,Math.min(100,Math.round((v.x-LX0)/(LX1-LX0)*100)));SFX.pop();qLineDraw(Q.sel,null);$('#qLineT').textContent=`Marcaste ${f2d(Q.sel,100)}. Pulsa “Comprobar”.`})}
+  if(q.type==='order'){Q.k=0;Q.err=0}if(DF().hint==='show')showHint()}
+function qPaintDraw(){let s='';for(let c=0;c<10;c++)for(let r=0;r<10;r++){const i=c*10+r;s+=`<rect class="c" data-i="${i}" x="${2+c*30}" y="${2+r*30}" width="30" height="30" style="fill:${Q.cells[i]?'#86efac':'var(--card)'}"/>`}$('#qPaint').innerHTML=s+'<rect class="grp" x="2" y="2" width="300" height="300"/>';const n=Q.cells.reduce((a,b)=>a+b,0);$('#qPaintC').innerHTML=`Pintados: ${n} → ${fr(n,100)} = <span class="cm">${f2d(n,100)}</span>`}
+function finishQ(ok){const q=Q.list[Q.i];Q.done=true;const g=ok?(Q.tries<=1?10:5):0;Q.pts+=g;$('#qPts').textContent=Q.pts;Q.log.push({ok,t:strip(q.prompt),a:strip(q.show||q.sorted?.join(q.down?' > ':' < ')||'')});
+  $('#fbBox').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?pick(['¡Correcto!','¡Excelente!','¡Guau, muy bien!'])+` +${g} puntos`:'La respuesta correcta es: '+(q.show||q.sorted.join(q.down?' > ':' < '))}<div class="exp">${q.exp||''}</div></div>`;ok?SFX.ok():SFX.bad();pet(ok?'happy':'sad');
+  ['#chkBtn','#hintBtn'].forEach(s=>{const b=$(s);if(b)b.hidden=true});const n=$('#nextBtn');n.hidden=false;n.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function retry(m){Q.tries++;SFX.bad();pet('sad',1300);$('#fbBox').innerHTML=`<div class="fb try">🐶 ${m} <br><span style="font-weight:700">Te queda 1 intento.</span></div>`;showHint()}
+function showHint(){if(DF().hint==='none')return;$('#hintBox').innerHTML=`<div class="hint">💡 ${Q.list[Q.i].hint}</div>`;const h=$('#hintBtn');if(h)h.hidden=true}
+const mark=(el,ok)=>{el.classList.toggle('ok',ok);el.classList.toggle('no',!ok);if(!ok)el.addEventListener('input',()=>el.classList.remove('no'),{once:true})};
+$('#qCard').addEventListener('click',e=>{const q=Q.list[Q.i];if(!q)return;if(e.target.closest('#hintBtn')){SFX.hint();showHint();return}
+  if(e.target.closest('#nextBtn')){Q.i++;Q.i>=Q.n?finishCat():renderQ();$('#ejRun').scrollIntoView({block:'start'});return}
+  if(e.target.closest('#qPaintClr')&&!Q.done){Q.cells.fill(0);qPaintDraw();return}if(Q.done)return;
+  const o=e.target.closest('.opt');if(o&&q.type==='mc'){const v=q.opts[+o.dataset.i],ok=v===q.ans;$$('#qCard .opt').forEach((b,i)=>{if(q.opts[i]===q.ans)b.classList.add('good');else if(b===o)b.classList.add('bad');b.disabled=true});Q.tries=1;finishQ(ok);return}
+  const ob=e.target.closest('#qOrd [data-v]');if(ob&&q.type==='order'&&!ob.classList.contains('ok')){const want=q.sorted[Q.k];
+    if(ob.dataset.v===want){ob.classList.add('ok');ob.disabled=true;const s=$$('#qSlots span')[Q.k];s.textContent=want;s.classList.add('f');Q.k++;SFX.pop();if(Q.k===q.L.length){Q.tries=Q.err?2:1;finishQ(true)}}
+    else{Q.err++;ob.classList.remove('no');void ob.offsetWidth;ob.classList.add('no');const r=cmpInfo(ob.dataset.v,want);
+      if(Q.err>=DF().tries){$$('#qSlots span').forEach((s,j)=>{s.textContent=q.sorted[j];s.classList.add('f')});Q.tries=2;finishQ(false)}else retry(r.place<0?`Ese no va ahora. Compara primero la parte entera: ${ob.dataset.v} y ${want}.`:`Ese no va ahora. Las partes enteras son iguales: compara los ${PL[r.place]}.`)}return}
+  if(e.target.closest('#chkBtn'))check()});
+$('#qCard').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();Q.done?$('#nextBtn').click():check()}});
+function check(){const q=Q.list[Q.i];let ok=true,msgs=[];
+  if(q.type==='line'){if(Q.sel==null){toast('Toca la recta para marcar.');return}Q.tries++;ok=Q.sel===q.target;if(ok||Q.tries>=DF().tries){qLineDraw(Q.sel,q.target);finishQ(ok)}else retry(`Marcaste ${f2d(Q.sel,100)}: ${q.show} está más a la <b>${Q.sel>q.target?'izquierda':'derecha'}</b>${Math.abs(Q.sel-q.target)<=3?' (¡muy cerca!)':''}.`);return}
+  if(q.type==='paint'){const n=Q.cells.reduce((a,b)=>a+b,0);Q.tries++;ok=n===q.target;if(ok||Q.tries>=DF().tries)finishQ(ok);else retry(`Pintaste ${n} cuadradito${n===1?'':'s'} (${f2d(n,100)}). ${n<q.target?`Te faltan ${q.target-n}.`:`Te sobran ${n-q.target}.`}`);return}
+  const ins=$$('#qCard input.tin');if(ins.some(x=>x.value.trim()==='')){toast('Completa todos los casilleros.');return}
+  if(q.type==='frac'||q.type==='both'){const un=parseInt($('#n').value,10),ud=parseInt($('#d').value,10),good=un*q.d===q.n*ud&&[10,100,1000,10000].includes(ud);mark($('#n'),good||un===q.n);mark($('#d'),good||ud===q.d);if(!good){ok=false;msgs.push(q.retro(un,ud)||'Revisa la fracción.')}}
+  if(q.type==='dec'||q.type==='both'||q.type==='dec2'){const v=toNum($('#a1').value),g=Math.abs(v-toNum(q.ans))<1e-9;mark($('#a1'),g);if(!g){ok=false;msgs.push((q.dretro||q.retro||decRetro(q.ans))(v,$('#a1').value)||'Revisa el número decimal.')}}
+  if(q.type==='dec2'){const v=toNum($('#a2').value),g=Math.abs(v-toNum(q.ans2))<1e-9;mark($('#a2'),g);if(!g){ok=false;msgs.push(`Lo que sobró: ${decRetro(q.ans2)(v,$('#a2').value)} Resta primero lo gastado del total.`)}}
+  Q.tries++;if(ok||Q.tries>=DF().tries){$$('#qCard input.tin').forEach(x=>x.disabled=true);finishQ(ok)}else retry(msgs.join(' '))}
+$('#qExit').addEventListener('click',()=>{SFX.click();Q.run=false;ejHome()});
+function finishCat(){const c=Q.cat,max=Q.n*10,k=starsOf(Q.pts,max),prev=D.best[c.id];if(!prev||Q.pts>prev.pts){D.best[c.id]={pts:Q.pts,max,stars:k};save()}Q.run=false;const fp=Math.round(Q.pts*DF().x),pos=fp>0?addFame(D.name,c.n+' · '+DF().n,fp):0;$('#ejRun').hidden=true;const f=$('#ejFin');f.hidden=false;
+  f.innerHTML=`<div class="pet" data-s="idle" style="width:130px;height:130px;margin:0 auto"></div><h2 style="font-size:26px">${c.n}</h2><div class="stars" style="font-size:36px">${starStr(k)}</div><div class="score">${Q.pts}<span style="font-size:22px;color:var(--mute)">/${max}</span></div><p style="font-weight:800;color:var(--gold)">🏆 Puntos para el Salón de la Fama: ${fp}${DF().x>1?` (×${String(DF().x).replace('.',',')} por nivel ${DF().n})`:''}${pos&&pos<=10?` · ¡Puesto ${pos}!`:''}</p><p style="font-weight:800">${k===3?'¡Guau! Dominas este tema.':k===2?'¡Muy bien! Revisa tus errores.':k===1?'¡Buen intento! Repasa la lección y vuelve a intentarlo.':'¡No te rindas! Repasa la lección con los gráficos y vuelve.'}</p>
+  <div class="rev">${Q.log.map((l,i)=>`<div><b>${l.ok?'✅':'❌'}</b><span><span class="muted" style="font-weight:700">${i+1}.</span> ${esc(l.t)}${l.a?`<br><span class="muted" style="font-weight:700">Respuesta:</span> ${esc(l.a)}`:''}</span></div>`).join('')}</div>
+  <div class="row" style="justify-content:center"><button class="btn btn-primary" data-f="again">🔄 Repetir</button><button class="btn btn-sec" data-f="home">📝 Otros temas</button><button class="btn btn-sec" data-f="start">🏠 Inicio</button></div>`;mountPets();k>=2?SFX.win():SFX.bad();pet(k>=2?'happy':'sad',3000);scrollTo({top:0})}
+$('#ejFin').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;SFX.click();b.dataset.f==='again'?startCat(Q.cat.id):b.dataset.f==='start'?show('sInicio'):ejHome()});
+
+/* ================= RESULTADOS ================= */
+const CHN={fracR:'Reto: pinta el decimal',leeR:'Reto: forma el número',compR:'Reto: recta numérica',compO:'Reto: ordenar'};
+function resText(){const L=['FRACCIONES Y NÚMEROS DECIMALES',`Alumno(a): ${D.name||'(sin nombre)'}`,`Fecha: ${new Date().toLocaleDateString('es-PE')}`,'','Lecciones exploradas: '+(LES.filter(l=>D.done[l.k]).map(l=>l.t).join(', ')||'ninguna'),''];
+  Object.entries(CHN).forEach(([k,n])=>{const c=D.ch[k];L.push(`${n}: ${c?`${c.ok} de ${c.n} correctos`:'sin realizar'}`)});L.push('');
+  CATS.forEach(c=>{const b=D.best[c.id];L.push(`Ejercicios · ${c.n}: ${b?`${b.pts}/${b.max} (${'★'.repeat(b.stars)}${'☆'.repeat(3-b.stars)})`:'sin realizar'}`)});return L.join('\n')}
+function renderRes(){$('#resWho').textContent=D.name?`Alumno(a): ${D.name}`:'Escribe tu nombre en Inicio para guardar tus resultados.';
+  $('#resBody').innerHTML=LES.filter(l=>l.k!=='ej').map(l=>`<tr><td>📘 ${l.t}</td><td>${D.done[l.k]?'✔':'—'}</td><td class="r">${D.done[l.k]?'Explorado':''}</td></tr>`).join('')+Object.entries(CHN).map(([k,n])=>{const c=D.ch[k];return`<tr><td>🎯 ${n}</td><td class="stars">${c?starStr(starsOf(c.ok,c.n)):starStr(0)}</td><td class="r">${c?`${c.ok}/${c.n}`:'—'}</td></tr>`}).join('')+CATS.map(c=>{const b=D.best[c.id];return`<tr><td>📝 ${c.n}</td><td class="stars">${starStr(b?b.stars:0)}</td><td class="r">${b?`${b.pts}/${b.max}`:'—'}</td></tr>`}).join('');$('#copyWrap').hidden=true}
+$('#copyRes').addEventListener('click',async()=>{const t=resText();try{await navigator.clipboard.writeText(t);toast('📋 ¡Copiado! Pégalo en un mensaje para tu profesor.');SFX.ok()}catch(e){$('#copyWrap').hidden=false;$('#copyTxt').value=t;$('#copyTxt').select()}});
+let rArm=0;$('#resetRes').addEventListener('click',()=>{if(Date.now()-rArm>4000){rArm=Date.now();$('#resetRes').textContent='¿Seguro? Toca otra vez';return}D={name:D.name,done:{},best:{},ch:{}};save();renderRes();$('#resetRes').textContent='Borrar mi progreso';toast('Progreso borrado.')});
+
+show('sInicio');
+}
+
+</script>
+</body>
+</html>
