@@ -257,8 +257,8 @@
           <div class="flex items-center space-x-3">
             <span class="text-3xl">🚗</span>
             <div>
-              <h2 class="text-2xl font-black text-white">Garaje de Guerreros Decimales</h2>
-              <p class="text-xs text-purple-300">Selecciona tu tanque de artillería para el próximo combate</p>
+              <h2 class="text-2xl font-black text-white">Selecciona tu vehículo</h2>
+              <p class="text-xs text-purple-300">Garaje de Guerreros Decimales · los vehículos ⭐ premium traen escudos y se desbloquean ganando niveles</p>
             </div>
           </div>
           <button onclick="GameApp.switchScreen('title-screen')" class="px-4 py-1.5 text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl">
@@ -273,7 +273,7 @@
 
         <div class="flex justify-end space-x-3">
           <button onclick="GameApp.startBattleGame()" class="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl shadow-lg shadow-emerald-500/30 transition">
-            ¡Entrar al Combate con este Vehículo! 🚀
+            ¡Entrar al combate con este vehículo! 🚀
           </button>
         </div>
       </div>
@@ -559,6 +559,9 @@
           <div class="text-xs font-semibold text-slate-400 hidden sm:block">
             Elevación del cañón: <span id="label-selected-angle" class="text-cyan-400 font-bold">45°</span>
           </div>
+          <button id="btn-shield" onclick="BattleEngine.playerShield()" class="hidden px-3 md:px-4 py-2.5 md:py-3 bg-gradient-to-r from-cyan-600 to-sky-500 text-white font-black text-sm md:text-base rounded-2xl shadow-lg shadow-cyan-500/40 hover:scale-105 active:scale-95 transition items-center gap-1.5" title="Activa un escudo que bloquea el próximo impacto">
+            <span>🛡️</span><span>Escudo</span><span id="shield-count" class="bg-slate-950/60 rounded-lg px-1.5">2</span>
+          </button>
           <button id="btn-fire-action" onclick="BattleEngine.playerFire()" 
                   class="px-8 md:px-12 py-2.5 md:py-3 bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-black text-base md:text-lg tracking-wider rounded-2xl shadow-xl shadow-red-600/40 hover:scale-105 active:scale-95 transition flex items-center space-x-2">
             <span>💥</span>
@@ -800,77 +803,217 @@
        2. VEHICLE DATA DEFINITIONS (7 DECIMAL WARRIORS)
        ========================================================================== */
     const VEHICLES = [
-      {
-        id: 'rocket-fox',
-        name: '🔴 ROCKET FOX',
-        type: 'Deportivo / Asalto',
-        color: '#ef4444',
-        accentColor: '#b91c1c',
-        bulletColor: '#f97316',
-        description: 'Vehículo deportivo y compacto de artillería con proyectiles balísticos rápidos.',
-        unlocked: true
-      },
-      {
-        id: 'aqua-blaster',
-        name: '🔵 AQUA BLASTER',
-        type: 'Hidro-Tecnológico',
-        color: '#06b6d4',
-        accentColor: '#0891b2',
-        bulletColor: '#38bdf8',
-        description: 'Diseño hidrodinámico con munición de pulsos acuáticos de alta presión.',
-        unlocked: true
-      },
-      {
-        id: 'nature-tank',
-        name: '🟢 NATURE TANK',
-        type: 'Biomimético',
-        color: '#22c55e',
-        accentColor: '#15803d',
-        bulletColor: '#4ade80',
-        description: 'Inspirado en la botánica blindada, dispara cápsulas concentradas de energía verde.',
-        unlocked: false
-      },
-      {
-        id: 'thunder-bot',
-        name: '🟡 THUNDER BOT',
-        type: 'Electromagnético',
-        color: '#eab308',
-        accentColor: '#ca8a04',
-        bulletColor: '#fde047',
-        description: 'Blindaje con condensadores eléctricos y proyectiles de descarga fulminante.',
-        unlocked: false
-      },
-      {
-        id: 'cosmic-cannon',
-        name: '🟣 COSMIC CANNON',
-        type: 'Energía Estelar',
-        color: '#a855f7',
-        accentColor: '#7e22ce',
-        bulletColor: '#c084fc',
-        description: 'Tecnología cósmica experimental con cañón de plasma violeta gravitatorio.',
-        unlocked: false
-      },
-      {
-        id: 'lava-destroyer',
-        name: '🟠 LAVA DESTROYER',
-        type: 'Magmático Pesado',
-        color: '#ea580c',
-        accentColor: '#9a3412',
-        bulletColor: '#f97316',
-        description: 'Chasis forjado en basalto volcánico que dispara rocas incandescentes.',
-        unlocked: false
-      },
-      {
-        id: 'titan-decimal',
-        name: '⚪ TITAN DECIMAL',
-        type: 'Artillería Suprema',
-        color: '#f8fafc',
-        accentColor: '#e2e8f0',
-        bulletColor: '#38bdf8',
-        description: 'Armadura premium de aleación blanca y dorada. Símbolo del Gran Campeón.',
-        unlocked: false
-      }
+      { id: 'rocket-fox', name: '🔴 ROCKET FOX', type: 'Deportivo / Asalto', style: 'fox',
+        color: '#ef4444', accentColor: '#b91c1c', bulletColor: '#f97316',
+        description: 'Auto deportivo con orejas de zorro y lanzacohetes. Ligero y muy rápido.',
+        unlockAt: 1, hp: 100, dmg: 1, shields: 0, fuel: 100, speed: 2.2, regen: 0,
+        perk: 'Veloz: avanza más rápido con el mismo combustible.', unlocked: true },
+      { id: 'aqua-blaster', name: '🔵 AQUA BLASTER', type: 'Hidro-Tecnológico', style: 'aqua',
+        color: '#06b6d4', accentColor: '#0891b2', bulletColor: '#38bdf8',
+        description: 'Flota sobre un colchón de agua y dispara pulsos de alta presión.',
+        unlockAt: 1, hp: 100, dmg: 1, shields: 0, fuel: 140, speed: 1.6, regen: 0,
+        perk: 'Tanque extra: 40% más de combustible por turno.', unlocked: true },
+      { id: 'nature-tank', name: '🟢 NATURE TANK', type: 'Biomimético', style: 'nature',
+        color: '#22c55e', accentColor: '#15803d', bulletColor: '#4ade80',
+        description: 'Blindaje vegetal con hojas vivas. Su cañón de madera dispara semillas de energía.',
+        unlockAt: 2, hp: 105, dmg: 1, shields: 1, fuel: 110, speed: 1.6, regen: 5,
+        perk: '1 escudo por partida y se regenera +5 HP en cada turno.', unlocked: false },
+      { id: 'thunder-bot', name: '🟡 THUNDER BOT', type: 'Electromagnético', style: 'thunder',
+        color: '#eab308', accentColor: '#ca8a04', bulletColor: '#fde047',
+        description: 'Robot-tanque con antena de rayos y bobina eléctrica en el cañón.',
+        unlockAt: 3, hp: 105, dmg: 1.15, shields: 2, fuel: 110, speed: 1.7, regen: 0,
+        perk: '2 escudos por partida y +15% de daño eléctrico.', unlocked: false },
+      { id: 'cosmic-cannon', name: '🟣 COSMIC CANNON', type: 'Energía Estelar', style: 'cosmic',
+        color: '#a855f7', accentColor: '#7e22ce', bulletColor: '#c084fc',
+        description: 'Platillo volador con cúpula de estrellas y cañón de plasma.',
+        unlockAt: 4, hp: 110, dmg: 1.15, shields: 2, fuel: 150, speed: 2, regen: 0,
+        perk: '2 escudos, vuela rápido y tiene combustible extra.', unlocked: false },
+      { id: 'lava-destroyer', name: '🟠 LAVA DESTROYER', type: 'Magmático Pesado', style: 'lava',
+        color: '#ea580c', accentColor: '#9a3412', bulletColor: '#f97316',
+        description: 'Chasis de basalto con grietas de lava y púas. Dispara rocas incandescentes.',
+        unlockAt: 5, hp: 120, dmg: 1.3, shields: 2, fuel: 100, speed: 1.4, regen: 0,
+        perk: '2 escudos, +30% de daño y blindaje pesado (120 HP).', unlocked: false },
+      { id: 'titan-decimal', name: '⚪ TITAN DECIMAL', type: 'Artillería Suprema', style: 'titan',
+        color: '#f8fafc', accentColor: '#e2e8f0', bulletColor: '#38bdf8',
+        description: 'Armadura blanca y dorada con corona y doble cañón. Símbolo del Gran Campeón.',
+        unlockAt: 7, hp: 130, dmg: 1.3, shields: 2, fuel: 130, speed: 1.8, regen: 5,
+        perk: '2 escudos, +30% de daño, 130 HP y se regenera +5 HP por turno.', unlocked: false }
     ];
+
+    /* ==========================================================================
+       2b. DISEÑO DE LOS VEHÍCULOS (dibujados en canvas, mirando a la derecha)
+       ========================================================================== */
+    function rr(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function tracks(ctx, x, y, w, h, tc, wc) {
+      rr(ctx, x, y, w, h, h / 2); ctx.fillStyle = tc; ctx.fill();
+      const n = Math.max(3, Math.round(w / 9));
+      for (let i = 0; i < n; i++) {
+        const cx = x + h / 2 + i * (w - h) / (n - 1);
+        ctx.fillStyle = wc; ctx.beginPath(); ctx.arc(cx, y + h / 2, h * 0.3, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.arc(cx, y + h / 2, h * 0.12, 0, 7); ctx.fill();
+      }
+    }
+    function barrel(ctx, px, py, ang, draw) {
+      ctx.save(); ctx.translate(px, py); ctx.rotate(-ang * Math.PI / 180); draw(); ctx.restore();
+    }
+    function eye(ctx, x, y, r = 1.8) {
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + r * 0.35, y - r * 0.35, r * 0.35, 0, 7); ctx.fill();
+    }
+    function drawTankArt(ctx, v, ang, t = 0) {
+      const s = v.style;
+      if (s === 'fox') {
+        barrel(ctx, -4, -8, ang, () => {
+          ctx.fillStyle = '#374151'; rr(ctx, 0, -3.5, 22, 7, 3); ctx.fill();
+          ctx.fillStyle = '#f97316'; rr(ctx, 18, -4.5, 5, 9, 2); ctx.fill();
+          ctx.fillStyle = '#fde68a'; ctx.fillRect(4, -1, 10, 2);
+        });
+        ctx.fillStyle = `rgba(251,146,60,${0.5 + 0.4 * Math.sin(t / 60)})`;
+        ctx.beginPath(); ctx.moveTo(-19, 1); ctx.lineTo(-25 - 2 * Math.sin(t / 40), 3); ctx.lineTo(-19, 5); ctx.fill();
+        ctx.fillStyle = v.color; ctx.beginPath(); ctx.moveTo(-19, 6); ctx.lineTo(-19, -2);
+        ctx.quadraticCurveTo(-15, -6, -7, -7); ctx.lineTo(3, -12); ctx.lineTo(12, -12);
+        ctx.quadraticCurveTo(19, -8, 20, -1); ctx.lineTo(20, 6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = v.accentColor;
+        [3, 9].forEach(x => { ctx.beginPath(); ctx.moveTo(x, -12); ctx.lineTo(x + 2, -19); ctx.lineTo(x + 4.5, -12); ctx.fill(); });
+        ctx.fillStyle = '#fda4af';
+        [4.2, 10.2].forEach(x => { ctx.beginPath(); ctx.moveTo(x, -12.5); ctx.lineTo(x + 1, -16); ctx.lineTo(x + 2.3, -12.5); ctx.fill(); });
+        ctx.fillStyle = '#fff'; ctx.fillRect(-17, 0, 35, 2);
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(4, -10); ctx.lineTo(11.5, -10); ctx.lineTo(16, -5); ctx.lineTo(4, -5); ctx.closePath(); ctx.fill();
+        eye(ctx, 11, -7);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(17, -3, 3, 2);
+        [-11, 12].forEach(x => {
+          ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(x, 7, 5.5, 0, 7); ctx.fill();
+          ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(x, 7, 2.4, 0, 7); ctx.fill();
+        });
+      } else if (s === 'aqua') {
+        ctx.fillStyle = `rgba(56,189,248,${0.35 + 0.25 * Math.sin(t / 200)})`;
+        ctx.beginPath(); ctx.ellipse(0, 12, 17, 3.5, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#0e7490'; rr(ctx, -15, 5, 9, 5, 2); ctx.fill(); rr(ctx, 6, 5, 9, 5, 2); ctx.fill();
+        barrel(ctx, -3, -6, ang, () => {
+          ctx.fillStyle = '#0369a1'; rr(ctx, 0, -3, 21, 6, 3); ctx.fill();
+          ctx.fillStyle = '#7dd3fc'; [6, 11, 16].forEach(x => ctx.fillRect(x, -3.5, 2, 7));
+          ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(22, 0, 3, 0, 7); ctx.fill();
+        });
+        ctx.fillStyle = v.accentColor; ctx.beginPath(); ctx.moveTo(-17, -1); ctx.lineTo(-23, -7); ctx.lineTo(-21, 3); ctx.fill();
+        ctx.fillStyle = v.color; rr(ctx, -18, -5, 36, 12, 6); ctx.fill();
+        ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.5; ctx.beginPath();
+        for (let x = -15; x <= 15; x++) { const y = 2 + Math.sin(x / 2.5 + t / 150) * 1.3; if (x === -15) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(186,230,253,0.9)'; ctx.beginPath(); ctx.arc(4, -5, 8, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(1, -9, 1.8, 0, 7); ctx.fill();
+        eye(ctx, 6, -7);
+      } else if (s === 'nature') {
+        barrel(ctx, 1, -10, ang, () => {
+          ctx.fillStyle = '#92400e'; rr(ctx, 0, -3, 21, 6, 2); ctx.fill();
+          ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(2, -3); ctx.quadraticCurveTo(8, 3, 14, -3); ctx.stroke();
+          ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.ellipse(21, 0, 3, 4, 0, 0, 7); ctx.fill();
+        });
+        tracks(ctx, -19, 2, 38, 10, '#3f2d1d', '#a8a29e');
+        ctx.fillStyle = v.color; ctx.beginPath(); ctx.moveTo(-17, 3); ctx.lineTo(-13, -7); ctx.lineTo(14, -7); ctx.lineTo(18, 3); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = v.accentColor; ctx.fillRect(-15, -1, 31, 2.5);
+        rr(ctx, -8, -14, 17, 9, 4); ctx.fill();
+        const leaf = (x, y, r) => {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(r);
+          ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.ellipse(0, -4, 3, 5.5, 0, 0, 7); ctx.fill();
+          ctx.strokeStyle = '#166534'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -8); ctx.stroke();
+          ctx.restore();
+        };
+        leaf(-4, -14, -0.5 + Math.sin(t / 400) * 0.12); leaf(1, -14, 0.4 + Math.sin(t / 380) * 0.12);
+        ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(-12, -8, 2.2, 0, 7); ctx.fill();
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(-12, -8, 0.9, 0, 7); ctx.fill();
+        ctx.fillStyle = '#38bdf8'; rr(ctx, 2, -12, 6, 4, 1.5); ctx.fill(); eye(ctx, 5.5, -10, 1.5);
+      } else if (s === 'thunder') {
+        barrel(ctx, 1, -10, ang, () => {
+          ctx.fillStyle = '#1f2937'; rr(ctx, 0, -3, 20, 6, 2); ctx.fill();
+          ctx.fillStyle = '#fde047'; [5, 10, 15].forEach(x => { rr(ctx, x, -4.5, 2.5, 9, 1); ctx.fill(); });
+          ctx.fillStyle = `rgba(125,211,252,${0.6 + 0.4 * Math.sin(t / 70)})`; ctx.beginPath(); ctx.arc(22, 0, 3.5, 0, 7); ctx.fill();
+        });
+        ctx.strokeStyle = '#d4d4d8'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-12, -8); ctx.lineTo(-15, -20); ctx.stroke();
+        ctx.fillStyle = Math.sin(t / 90) > 0 ? '#7dd3fc' : '#fde047'; ctx.beginPath(); ctx.arc(-15, -21, 2.2, 0, 7); ctx.fill();
+        tracks(ctx, -19, 2, 38, 10, '#1f2937', '#fde047');
+        ctx.fillStyle = v.color; rr(ctx, -17, -8, 34, 12, 3); ctx.fill();
+        ctx.save(); rr(ctx, -17, -8, 34, 12, 3); ctx.clip(); ctx.fillStyle = '#111827';
+        for (let x = -20; x < 20; x += 6) { ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x + 3, 4); ctx.lineTo(x + 6, -1); ctx.lineTo(x + 3, -1); ctx.fill(); }
+        ctx.restore();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-6, -7); ctx.lineTo(-10, -2); ctx.lineTo(-7, -2); ctx.lineTo(-9, 2); ctx.lineTo(-4, -4); ctx.lineTo(-7, -4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#1f2937'; rr(ctx, -2, -15, 13, 8, 2); ctx.fill();
+        ctx.fillStyle = '#22d3ee'; rr(ctx, 0, -13, 9, 3.5, 1.5); ctx.fill(); eye(ctx, 6, -11.3, 1.3);
+      } else if (s === 'cosmic') {
+        ctx.fillStyle = `rgba(192,132,252,${0.3 + 0.2 * Math.sin(t / 180)})`;
+        ctx.beginPath(); ctx.moveTo(-8, 6); ctx.lineTo(8, 6); ctx.lineTo(14, 13); ctx.lineTo(-14, 13); ctx.fill();
+        barrel(ctx, 4, -5, ang, () => {
+          ctx.fillStyle = '#4c1d95'; rr(ctx, 0, -2.5, 20, 5, 2.5); ctx.fill();
+          const g = ctx.createRadialGradient(21, 0, 0, 21, 0, 5);
+          g.addColorStop(0, '#fff'); g.addColorStop(0.4, '#e879f9'); g.addColorStop(1, 'rgba(168,85,247,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(21, 0, 5, 0, 7); ctx.fill();
+        });
+        ctx.fillStyle = 'rgba(216,180,254,0.85)'; ctx.beginPath(); ctx.arc(0, -2, 10, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#fff'; [[-5, -7], [3, -9], [-1, -4]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 0.8, 0, 7); ctx.fill(); });
+        eye(ctx, 4, -5);
+        ctx.fillStyle = v.color; ctx.beginPath(); ctx.ellipse(0, 2, 20, 6, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = v.accentColor; ctx.beginPath(); ctx.ellipse(0, 4.5, 14, 3, 0, 0, 7); ctx.fill();
+        for (let i = 0; i < 6; i++) {
+          ctx.fillStyle = Math.floor(t / 150 + i) % 3 === 0 ? '#fde047' : '#f0abfc';
+          ctx.beginPath(); ctx.arc(-15 + i * 6, 1, 1.4, 0, 7); ctx.fill();
+        }
+      } else if (s === 'lava') {
+        barrel(ctx, 0, -11, ang, () => {
+          ctx.fillStyle = '#292524'; rr(ctx, 0, -4, 22, 8, 2); ctx.fill();
+          ctx.fillStyle = '#57534e'; ctx.fillRect(6, -4.5, 3, 9);
+          ctx.fillStyle = `rgba(249,115,22,${0.6 + 0.4 * Math.sin(t / 120)})`; rr(ctx, 19, -4, 4, 8, 1.5); ctx.fill();
+        });
+        tracks(ctx, -21, 2, 42, 11, '#1c1917', '#f97316');
+        ctx.fillStyle = '#44403c'; ctx.beginPath(); ctx.moveTo(-19, 3); ctx.lineTo(-15, -9); ctx.lineTo(14, -9); ctx.lineTo(20, 3); ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 1.4; ctx.shadowColor = '#f97316'; ctx.shadowBlur = 6;
+        ctx.beginPath(); ctx.moveTo(-14, -6); ctx.lineTo(-9, -2); ctx.lineTo(-11, 2); ctx.moveTo(4, -8); ctx.lineTo(7, -3); ctx.lineTo(12, -1); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = '#78716c'; [-13, -7, 9, 14].forEach(x => { ctx.beginPath(); ctx.moveTo(x - 2, -9); ctx.lineTo(x, -13); ctx.lineTo(x + 2, -9); ctx.fill(); });
+        ctx.fillStyle = '#292524'; rr(ctx, -9, -16, 18, 8, 3); ctx.fill();
+        ctx.fillStyle = '#f97316'; rr(ctx, 0, -13.5, 7, 2.5, 1); ctx.fill();
+      } else {
+        barrel(ctx, 0, -12, ang, () => {
+          ctx.fillStyle = '#e2e8f0'; rr(ctx, 0, -5, 22, 4, 2); ctx.fill(); rr(ctx, 0, 1, 22, 4, 2); ctx.fill();
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(19, -5.5, 4, 5); ctx.fillRect(19, 0.5, 4, 5);
+          ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, -1, 10, 2);
+        });
+        tracks(ctx, -20, 2, 40, 11, '#475569', '#fbbf24');
+        const g = ctx.createLinearGradient(0, -10, 0, 4); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cbd5e1');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-18, 3); ctx.lineTo(-15, -9); ctx.lineTo(15, -9); ctx.lineTo(19, 3); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = '#fbbf24'; ctx.fillRect(-14, -3, 29, 1.6);
+        ctx.fillStyle = '#f8fafc'; rr(ctx, -9, -17, 18, 9, 4); ctx.fill(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#22d3ee'; rr(ctx, 1, -15, 7, 3, 1.2); ctx.fill(); eye(ctx, 5, -13.5, 1.2);
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.moveTo(-6, -17); ctx.lineTo(-6, -21); ctx.lineTo(-4, -19); ctx.lineTo(-2, -22.5); ctx.lineTo(0, -19); ctx.lineTo(2, -21); ctx.lineTo(2, -17); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = `rgba(253,224,71,${(Math.sin(t / 300) + 1) / 2})`; ctx.beginPath(); ctx.arc(-2, -25, 1.3, 0, 7); ctx.fill();
+      }
+    }
+
+    // Vista previa grande para el garaje
+    function drawVehiclePreview(canvas, v, t) {
+      const c = canvas.getContext('2d'), W = canvas.width, H = canvas.height, S = 4.4;
+      const g = c.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#0b1222'); g.addColorStop(1, v.accentColor + '66');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.fillStyle = 'rgba(255,255,255,0.5)';
+      for (let i = 0; i < 18; i++) { const x = (i * 97) % W, y = (i * 53) % (H * 0.6); c.globalAlpha = 0.3 + 0.3 * Math.sin(t / 500 + i); c.fillRect(x, y, 2, 2); }
+      c.globalAlpha = 1;
+      const gy = H * 0.8;
+      c.fillStyle = '#1e293b'; c.fillRect(0, gy, W, H - gy);
+      c.fillStyle = v.color; c.globalAlpha = 0.6; c.fillRect(0, gy, W, 4); c.globalAlpha = 1;
+      c.save();
+      c.translate(W / 2, gy - 13 * S + Math.sin(t / 400) * 2);
+      c.scale(S, S);
+      if (!v.unlocked) c.globalAlpha = 0.5;
+      drawTankArt(c, v, 22 + 10 * Math.sin(t / 700), t);
+      c.restore();
+    }
 
     /* ==========================================================================
        3. MAP DATA DEFINITIONS (7 PROGRESSIVE ENVIRONMENTS & INCREASING DIFFICULTY)
@@ -881,7 +1024,7 @@
         name: 'Nivel 1: Valle de los Décimos',
         subtitle: 'Redondeo básico al décimo & colinas estables',
         orderTarget: 'tenth',
-        difficulty: 0.35, // 35% IA accuracy
+        difficulty: 0.50, // 50% IA accuracy
         turnTime: 40,     // 40 seconds
         skyGradient: ['#0284c7', '#38bdf8', '#bae6fd'],
         rockColor: '#15803d',
@@ -894,7 +1037,7 @@
         name: 'Nivel 2: Bosque de los Centésimos',
         subtitle: 'Redondeo al centésimo & pequeños desfiladeros',
         orderTarget: 'hundredth',
-        difficulty: 0.45, // 45% IA accuracy
+        difficulty: 0.58, // 58% IA accuracy
         turnTime: 35,     // 35 seconds
         skyGradient: ['#0f766e', '#14b8a6', '#99f6e4'],
         rockColor: '#047857',
@@ -907,7 +1050,7 @@
         name: 'Nivel 3: Desierto Milésimo',
         subtitle: 'Redondeo al milésimo & terreno frágil con fosas',
         orderTarget: 'thousandth',
-        difficulty: 0.55, // 55% IA accuracy
+        difficulty: 0.66, // 66% IA accuracy
         turnTime: 30,     // 30 seconds
         skyGradient: ['#b45309', '#f59e0b', '#fed7aa'],
         rockColor: '#c2410c',
@@ -920,7 +1063,7 @@
         name: 'Nivel 4: Montañas Heladas',
         subtitle: 'Mezcla décimos/centésimos & trampas de caída',
         orderTarget: 'mixed_easy',
-        difficulty: 0.65, // 65% IA accuracy
+        difficulty: 0.73, // 73% IA accuracy
         turnTime: 25,     // 25 seconds
         skyGradient: ['#1e293b', '#475569', '#cbd5e1'],
         rockColor: '#64748b',
@@ -933,7 +1076,7 @@
         name: 'Nivel 5: Planeta Decimal',
         subtitle: 'Ceros intermedios & números de 4 cifras',
         orderTarget: 'zeros_and_large',
-        difficulty: 0.75, // 75% IA accuracy
+        difficulty: 0.80, // 80% IA accuracy
         turnTime: 22,     // 22 seconds
         skyGradient: ['#3b0764', '#6b21a8', '#d8b4fe'],
         rockColor: '#581c87',
@@ -946,7 +1089,7 @@
         name: 'Nivel 6: Volcán de los Números',
         subtitle: 'Casos con llevadas (9,996 -> 10,00) & problemas contextualizados',
         orderTarget: 'carry_cases',
-        difficulty: 0.85, // 85% IA accuracy
+        difficulty: 0.86, // 86% IA accuracy
         turnTime: 18,     // 18 seconds
         skyGradient: ['#450a0a', '#991b1b', '#fca5a5'],
         rockColor: '#262626',
@@ -1692,15 +1835,17 @@
           name: GameApp.playerData.name || 'Cadete',
           isAI: false,
           vehicle: userVehicle,
-          hp: 100,
-          maxHp: 100,
+          hp: userVehicle.hp || 100,
+          maxHp: userVehicle.hp || 100,
           x: this.width * 0.18,
           y: 0,
           elevationAngle: 45,
           facingRight: true,
           recoil: 0,
           isDead: false,
-          fuel: 100, shield: false, boost: false, moveDir: 0, moveTarget: null, aiBonus: 0
+          fuel: userVehicle.fuel || 100, fuelMax: userVehicle.fuel || 100,
+          shieldCharges: Math.min(2, userVehicle.shields || 0), shieldFx: 0,
+          shield: false, boost: false, moveDir: 0, moveTarget: null, aiBonus: 0
         });
 
         // AI Rivals pool
@@ -1719,15 +1864,17 @@
             name: aiNames[(i + map.id - 1) % aiNames.length],
             isAI: true,
             vehicle: aiVehicle,
-            hp: 100,
-            maxHp: 100,
+            hp: 100 + (map.id - 1) * 5,
+            maxHp: 100 + (map.id - 1) * 5,
             x: enemyX(i),
             y: 0,
             elevationAngle: 45,
             facingRight: false,
             recoil: 0,
             isDead: false,
-            fuel: 100, shield: false, boost: false, moveDir: 0, moveTarget: null, aiBonus: 0,
+            fuel: 100, fuelMax: 100,
+            shieldCharges: map.id >= 6 ? 2 : map.id >= 3 ? 1 : 0, shieldFx: 0,
+            shield: false, boost: false, moveDir: 0, moveTarget: null, aiBonus: 0,
             aiAccuracy: levelDifficulty
           });
         }
@@ -1824,7 +1971,12 @@
         this.turnCount++;
         if (this.turnCount > 1 && this.turnCount % 2 === 0 && this.crates.length < 3) this.spawnCrate();
         this.players.forEach(p => { p.moveDir = 0; p.moveTarget = null; });
-        current.fuel = this.fuelMax;
+        current.fuel = current.fuelMax || this.fuelMax;
+        if (current.vehicle.regen && current.hp < current.maxHp && this.turnCount > 2) {
+          current.hp = Math.min(current.maxHp, current.hp + current.vehicle.regen);
+          this.floatingTexts.push({ x: current.x, y: current.y - 30, text: `🌿 +${current.vehicle.regen} HP`, color: '#86efac', life: 45 });
+        }
+        this.updateShieldUI();
         this.updateFuelUI();
         this.updateHUD();
 
@@ -1965,6 +2117,7 @@
 
         // Estadísticas, racha y retroalimentación
         shooter.moveDir = 0;
+        this.updateShieldUI();
         GameApp.playerData.totalShots++;
         this.matchStats.shots++;
         if (isCorrect) {
@@ -1989,9 +2142,13 @@
 
       executeAITurn(aiPlayer) {
         const turnId = this.turnCount;
+        // La IA enciende su escudo cuando está en peligro
+        if (aiPlayer.shieldCharges > 0 && !aiPlayer.shield && aiPlayer.hp < aiPlayer.maxHp * 0.65 && Math.random() < 0.75) {
+          setTimeout(() => { if (this.running && this.turnCount === turnId) this.activateShield(aiPlayer); }, 300);
+        }
         // Decide movimiento: ir por una caja cercana o reubicarse un poco
         const crate = this.crates
-          .filter(c => c.landed && Math.abs(c.x - aiPlayer.x) < 95)
+          .filter(c => c.landed && Math.abs(c.x - aiPlayer.x) < 130)
           .sort((a, b) => Math.abs(a.x - aiPlayer.x) - Math.abs(b.x - aiPlayer.x))[0];
         if (crate) aiPlayer.moveTarget = crate.x;
         else if (Math.random() < 0.55) {
@@ -2006,7 +2163,8 @@
           setTimeout(() => {
             if (!this.running || aiPlayer.isDead || this.turnCount !== turnId || this.isFiring) return;
             const living = this.players.filter((p, i) => i !== this.currentPlayerIndex && !p.isDead);
-            const target = living[Math.floor(Math.random() * living.length)] || this.players[0];
+            const human = this.players[0];
+            const target = (!human.isDead && Math.random() < 0.75) ? human : (living[Math.floor(Math.random() * living.length)] || human);
             const doesHit = Math.random() < Math.min(0.97, (aiPlayer.aiAccuracy || 0.5) + (aiPlayer.aiBonus || 0));
             aiPlayer.aiBonus = 0;
             this.isFiring = true;
@@ -2065,7 +2223,7 @@
       updateFuelUI() {
         const bar = document.getElementById('fuel-bar');
         const p = this.players[0];
-        if (bar && p) bar.style.width = `${this.currentPlayerIndex === 0 ? Math.max(0, p.fuel) / this.fuelMax * 100 : 0}%`;
+        if (bar && p) bar.style.width = `${this.currentPlayerIndex === 0 ? Math.max(0, p.fuel) / (p.fuelMax || this.fuelMax) * 100 : 0}%`;
       },
 
       updateStreakUI() {
@@ -2074,7 +2232,7 @@
       },
 
       tryMove(p, dir) {
-        const step = 1.6 * dir;
+        const step = (p.vehicle.speed || 1.6) * dir;
         const nx = p.x + step;
         if (nx < 14 || nx > this.width - 14) return 'edge';
         if (this.players.some(o => o !== p && !o.isDead && Math.abs(o.x - nx) < 26 && Math.abs(o.x - nx) < Math.abs(o.x - p.x))) return 'blocked';
@@ -2086,6 +2244,42 @@
         p.facingRight = dir > 0;
         if (++this.engineTick % 9 === 0) SoundFX.engine();
         return p.fuel <= 0 ? 'fuel' : 'ok';
+      },
+
+      /* ---------- Escudo especial (vehículos premium, máx. 2 por partida) ---------- */
+      activateShield(p) {
+        if (!p || p.isDead || p.shield || !(p.shieldCharges > 0)) return false;
+        p.shieldCharges--;
+        p.shield = true;
+        p.shieldFx = 40;
+        SoundFX.shield();
+        this.floatingTexts.push({ x: p.x, y: p.y - 44, text: '🛡️ ¡ESCUDO ACTIVADO!', color: '#a5f3fc', life: 60 });
+        if (p.isAI) this.setStatus(`🛡️ ${p.name} encendió su escudo`, 'text-rose-300');
+        this.updateHUD();
+        this.updateShieldUI();
+        return true;
+      },
+
+      playerShield() {
+        const p = this.players[0];
+        if (!this.running || !p) return;
+        if (this.currentPlayerIndex !== 0 || this.isFiring) { this.warn('⏳ Activa el escudo en tu turno, antes de disparar'); return; }
+        if (p.shield) { this.warn('🛡️ Tu escudo ya está encendido'); return; }
+        if (!(p.shieldCharges > 0)) { this.warn('🛡️ Ya usaste tus escudos de esta partida'); return; }
+        if (this.activateShield(p)) this.setStatus(`🛡️ ¡Escudo encendido! Bloqueará el próximo impacto. Te quedan ${p.shieldCharges}.`, 'text-cyan-300');
+      },
+
+      updateShieldUI() {
+        const btn = document.getElementById('btn-shield');
+        const p = this.players[0];
+        if (!btn || !p) return;
+        const has = (p.vehicle.shields || 0) > 0;
+        btn.classList.toggle('hidden', !has);
+        btn.classList.toggle('flex', has);
+        const cnt = document.getElementById('shield-count');
+        if (cnt) cnt.textContent = p.shieldCharges;
+        const usable = p.shieldCharges > 0 && !p.shield && this.currentPlayerIndex === 0 && !this.isFiring;
+        btn.classList.toggle('opacity-40', !usable);
       },
 
       /* ---------- Cajas de suministros ---------- */
@@ -2117,7 +2311,7 @@
         if (type === 'repair') p.hp = Math.min(p.maxHp, p.hp + 25);
         else if (type === 'shield') p.shield = true;
         else if (type === 'double') p.boost = true;
-        else if (type === 'fuel') p.fuel = this.fuelMax;
+        else if (type === 'fuel') p.fuel = p.fuelMax || this.fuelMax;
         else if (type === 'time') { if (isTurn) this.turnTimer += 10; }
         else if (type === 'hint') {
           if (!p.isAI && isTurn && this.currentQuestion) {
@@ -2242,6 +2436,7 @@
           this.updateHUD();
           return;
         }
+        this.updateShieldUI();
         victim.hp = Math.max(0, victim.hp - amount);
         this.floatingTexts.push({
           x: victim.x,
@@ -2262,6 +2457,7 @@
       update() {
         if (this.warnCooldown > 0) this.warnCooldown--;
         if (this.shake > 0.3) this.shake *= 0.86; else this.shake = 0;
+        this.players.forEach(p => { if (p.shieldFx > 0) p.shieldFx--; });
 
         // 0a. Movimiento del tanque que tiene el turno
         const cur = this.players[this.currentPlayerIndex];
@@ -2333,7 +2529,10 @@
             const big = p.boosted;
             this.destroyTerrain(p.x, p.y, big ? 44 : 28);
             this.shake = big ? 16 : 9;
-            let damage = Math.floor(Math.random() * 6) + 15; // 15-20 damage
+            // Rivales: 16-22 de daño. Alumno: 15-20 × poder del vehículo
+            let damage = p.shooter.isAI
+              ? 16 + Math.floor(Math.random() * 7)
+              : Math.round((15 + Math.floor(Math.random() * 6)) * (p.shooter.vehicle.dmg || 1));
             if (big) damage *= 2;
             this.applyDamage(p.target, damage, big ? `💥 -${damage} HP` : `-${damage} HP`);
 
@@ -2478,12 +2677,24 @@
         this.players.forEach((p, idx) => {
           if (!p.isDead) {
             this.drawVehicle(ctx, p, idx === this.currentPlayerIndex);
-            if (p.shield) {
+            if (p.shield || p.shieldFx > 0) {
               ctx.save();
-              ctx.strokeStyle = 'rgba(103,232,249,0.9)';
-              ctx.fillStyle = 'rgba(103,232,249,0.15)';
-              ctx.lineWidth = 2;
-              ctx.beginPath(); ctx.arc(p.x, p.y - 6, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 180);
+              if (p.shield) {
+                const sg = ctx.createRadialGradient(p.x, p.y - 6, 6, p.x, p.y - 6, 29);
+                sg.addColorStop(0, 'rgba(103,232,249,0)');
+                sg.addColorStop(0.75, 'rgba(103,232,249,0.15)');
+                sg.addColorStop(1, `rgba(103,232,249,${0.35 + 0.25 * pulse})`);
+                ctx.fillStyle = sg;
+                ctx.beginPath(); ctx.arc(p.x, p.y - 6, 29, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = `rgba(165,243,252,${0.6 + 0.4 * pulse})`;
+                ctx.lineWidth = 2; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 12; ctx.stroke();
+              }
+              if (p.shieldFx > 0) {
+                const k = 1 - p.shieldFx / 40;
+                ctx.strokeStyle = `rgba(165,243,252,${1 - k})`; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(p.x, p.y - 6, 10 + k * 42, 0, Math.PI * 2); ctx.stroke();
+              }
               ctx.restore();
             }
             if (p.boost) {
@@ -2535,7 +2746,8 @@
           ctx.shadowColor = 'black';
           ctx.shadowBlur = 6;
           ctx.textAlign = 'center';
-          ctx.fillText(ft.text, ft.x, ft.y);
+          const hw = ctx.measureText(ft.text).width / 2 + 4;
+          ctx.fillText(ft.text, Math.min(this.width - hw, Math.max(hw, ft.x)), ft.y);
           ctx.restore();
         });
         ctx.restore();
@@ -2543,90 +2755,23 @@
 
       // Render detailed cartoon artillery vehicle
       drawVehicle(ctx, player, isTurn) {
+        const t = performance.now();
         ctx.save();
         ctx.translate(player.x, player.y);
 
-        // Recoil kickback offset
-        const recoilDir = player.facingRight ? -1 : 1;
-        const kickX = recoilDir * (player.recoil || 0);
-        ctx.translate(kickX, 0);
-
-        // Flip if facing left
-        if (!player.facingRight) {
-          ctx.scale(-1, 1);
-        }
-
-        // Active player highlight beacon
+        // Flecha del turno (encima del vehículo)
         if (isTurn) {
-          ctx.save();
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(0, -22, 18, 0, Math.PI * 2);
-          ctx.stroke();
-
-          // Little glowing turn indicator arrow above
+          const bob = Math.sin(t / 200) * 3;
           ctx.fillStyle = '#fbbf24';
-          ctx.beginPath();
-          ctx.moveTo(0, -42);
-          ctx.lineTo(-6, -50);
-          ctx.lineTo(6, -50);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
+          ctx.beginPath(); ctx.moveTo(0, -32 + bob); ctx.lineTo(-7, -41 + bob); ctx.lineTo(7, -41 + bob); ctx.closePath(); ctx.fill();
         }
 
-        // --- CANNON (rotates according to elevationAngle) ---
-        ctx.save();
-        ctx.translate(0, -8); // Pivot point on turret
-        const angleRad = -(player.elevationAngle * Math.PI) / 180;
-        ctx.rotate(angleRad);
+        // Retroceso al disparar
+        const recoilDir = player.facingRight ? -1 : 1;
+        ctx.translate(recoilDir * (player.recoil || 0), 0);
+        if (!player.facingRight) ctx.scale(-1, 1);
 
-        // Cannon barrel
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(0, -4, 22, 8);
-        // Cannon nozzle ring
-        ctx.fillStyle = player.vehicle.bulletColor;
-        ctx.fillRect(18, -5, 4, 10);
-        ctx.restore();
-
-        // --- CHASSIS (Detailed body) ---
-        // Lower tracks / wheels
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.roundRect(-16, 2, 32, 10, 4);
-        ctx.fill();
-
-        // 3 Track Wheel Spokes
-        ctx.fillStyle = '#94a3b8';
-        [-9, 0, 9].forEach(wx => {
-          ctx.beginPath();
-          ctx.arc(wx, 7, 3, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Main cabin hull
-        ctx.fillStyle = player.vehicle.color;
-        ctx.beginPath();
-        ctx.roundRect(-14, -10, 28, 14, 5);
-        ctx.fill();
-
-        // Cabin accent shield
-        ctx.fillStyle = player.vehicle.accentColor;
-        ctx.beginPath();
-        ctx.roundRect(-8, -13, 16, 7, 3);
-        ctx.fill();
-
-        // Windshield visor with eye expression
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(2, -8, 8, 5);
-
-        // Friendly cartoon eye
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(6, -6, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-
+        drawTankArt(ctx, player.vehicle, player.elevationAngle, t);
         ctx.restore();
       },
 
@@ -2808,7 +2953,9 @@
       syncUnlocks() {
         const lvl = this.playerData.unlockedLevel || 1;
         MAPS.forEach(m => { m.unlocked = (m.id <= lvl); });
-        VEHICLES.forEach((v, i) => { v.unlocked = this.playerData.gameCompleted || i < lvl + 1; });
+        VEHICLES.forEach(v => { v.unlocked = this.playerData.gameCompleted || lvl >= v.unlockAt; });
+        const saved = VEHICLES.find(v => v.id === this.playerData.vehicleId);
+        if (saved && saved.unlocked) this.currentVehicle = saved;
         const playBtnLabel = document.getElementById('btn-play-label');
         if (playBtnLabel) {
           playBtnLabel.innerText = this.playerData.gameCompleted ? 'VER DIPLOMA DE MAESTRO 🏆' : `CAMPAÑA (NIVEL ${lvl})`;
@@ -2903,30 +3050,56 @@
       renderVehicleList() {
         const container = document.getElementById('vehicles-grid');
         if (!container) return;
-
-        container.innerHTML = VEHICLES.map((v, i) => {
+        const bar = (label, val, max, color) => `
+          <div class="flex items-center gap-2 text-[11px] font-bold text-slate-300">
+            <span class="w-24 shrink-0">${label}</span>
+            <div class="flex-grow h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${color}" style="width:${Math.min(100, Math.round(val / max * 100))}%"></div></div>
+          </div>`;
+        container.innerHTML = VEHICLES.map(v => {
           const isSelected = (v.id === this.currentVehicle.id);
           const locked = !v.unlocked;
-          const borderClass = locked ? 'border-slate-800 bg-slate-900 opacity-50 cursor-not-allowed'
+          const premium = (v.shields || 0) > 0;
+          const borderClass = locked ? 'border-slate-800 bg-slate-900/80 cursor-not-allowed'
             : isSelected ? 'border-cyan-400 ring-2 ring-cyan-500/50 bg-slate-800 cursor-pointer' : 'border-slate-700 bg-slate-900 hover:border-cyan-500 cursor-pointer';
           return `
-            <div onclick="GameApp.selectVehicle('${v.id}')" class="p-4 rounded-2xl border ${borderClass} transition flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="w-5 h-5 rounded-full" style="background-color: ${v.color}"></span>
-                  <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">${v.type}</span>
-                </div>
-                <h3 class="font-black text-white text-base">${v.name}</h3>
-                <p class="text-xs text-slate-400 mt-1">${v.description}</p>
+            <div onclick="GameApp.selectVehicle('${v.id}')" class="rounded-2xl border-2 ${borderClass} transition flex flex-col overflow-hidden">
+              <div class="relative">
+                <canvas class="veh-prev w-full block" data-v="${v.id}" width="520" height="250" aria-label="Diseño de ${v.name}"></canvas>
+                ${premium ? '<span class="absolute top-2 left-2 bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-lg">⭐ PREMIUM</span>' : ''}
+                ${locked ? `<span class="absolute top-2 right-2 bg-slate-950/85 text-amber-300 text-[11px] font-black px-2 py-1 rounded-lg border border-amber-500/50">🔒 Gana el Nivel ${v.unlockAt - 1}</span>` : ''}
+                ${isSelected ? '<span class="absolute top-2 right-2 bg-cyan-400 text-slate-950 text-[11px] font-black px-2 py-1 rounded-lg">✔ Elegido</span>' : ''}
               </div>
-              <div class="mt-4 pt-2 border-t border-slate-800 flex justify-between items-center text-xs">
-                <span class="${isSelected ? 'text-cyan-400 font-bold' : locked ? 'text-red-400' : 'text-slate-500'}">
-                  ${locked ? `🔒 Gana el Nivel ${i - 1} para desbloquearlo` : isSelected ? '✔ Seleccionado' : 'Hacer clic para elegir'}
-                </span>
-                <span class="text-xl">${locked ? '🔒' : '🚀'}</span>
+              <div class="p-3 flex flex-col gap-1.5 flex-grow">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-black text-white text-base">${v.name}</h3>
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">${v.type}</span>
+                </div>
+                <p class="text-xs text-slate-400">${v.description}</p>
+                ${bar('❤️ Vida', v.hp, 130, 'bg-rose-500')}
+                ${bar('💥 Daño', v.dmg, 1.3, 'bg-orange-500')}
+                ${bar('⛽ Combustible', v.fuel, 150, 'bg-amber-400')}
+                ${bar('💨 Velocidad', v.speed, 2.2, 'bg-sky-400')}
+                <div class="text-[11px] font-bold text-slate-300">🛡️ Escudos por partida: <span class="${premium ? 'text-cyan-300' : 'text-slate-500'}">${'🛡️'.repeat(v.shields) || 'ninguno'}</span></div>
+                <div class="text-xs font-bold text-amber-300 mt-auto">✨ ${v.perk}</div>
               </div>
             </div>`;
         }).join('');
+        this.startPreviewLoop();
+      },
+
+      startPreviewLoop() {
+        if (this._previewOn) return;
+        this._previewOn = true;
+        const loop = t => {
+          const scr = document.getElementById('vehicles-screen');
+          if (!scr || scr.classList.contains('hidden')) { this._previewOn = false; return; }
+          document.querySelectorAll('.veh-prev').forEach(cv => {
+            const v = VEHICLES.find(x => x.id === cv.dataset.v);
+            if (v) drawVehiclePreview(cv, v, t);
+          });
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
       },
 
       selectVehicle(id) {
@@ -2938,6 +3111,8 @@
         }
         if (found) {
           this.currentVehicle = found;
+          this.playerData.vehicleId = found.id;
+          this.saveState();
           SoundFX.click();
           this.renderVehicleList();
         }
